@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion – École Privée</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login">
+    <h1>🏫 École Privée</h1>
+    <div class="sub">Connectez-vous pour accéder à la gestion</div>
+    <form id="lf">
+      <label for="u">Nom d’utilisateur</label>
+      <input id="u" autocomplete="username" required>
+      <label for="p">Mot de passe</label>
+      <input id="p" type="password" autocomplete="current-password" required>
+      <div class="err" id="err"></div>
+      <button>Se connecter</button>
+    </form>
+    <div class="hint">Compte démo : admin / admin123</div>
+  </div>
+</div>
+<script src="js/auth.js"></script>
+<script>
+if (session()) location.href = "dashboard.html";
+document.getElementById("lf").onsubmit = function (e) {
+  e.preventDefault();
+  if (login(document.getElementById("u").value.trim(), document.getElementById("p").value)) {
+    location.href = "dashboard.html";
+  } else {
+    document.getElementById("err").textContent = "Identifiants incorrects.";
+  }
+};
+</script>
+</body>
+</html>
