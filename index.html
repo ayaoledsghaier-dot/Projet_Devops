@@ -68,6 +68,7 @@
           type="text"
           placeholder="Votre identifiant"
           autocomplete="username"
+          aria-describedby="err"
           required
         >
 
@@ -81,6 +82,7 @@
             type="password"
             placeholder="Votre mot de passe"
             autocomplete="current-password"
+            aria-describedby="err"
             required
           >
 
@@ -123,7 +125,11 @@
         </div>
 
         <!-- Message d'erreur -->
-        <div class="err" id="err" aria-live="polite"></div>
+        <div
+          class="err"
+          id="err"
+          aria-live="polite"
+        ></div>
 
         <!-- Bouton de connexion -->
         <button type="submit">
@@ -156,31 +162,87 @@
 
 
     // ==========================================
-    // 2. VALIDATION ET CONNEXION DE L'UTILISATEUR
+    // 2. RÉCUPÉRATION DES CHAMPS
+    // ==========================================
+
+    const usernameField = document.getElementById("u");
+    const passwordField = document.getElementById("p");
+    const errorMessage = document.getElementById("err");
+
+
+    // ==========================================
+    // 3. AFFICHAGE DES ERREURS
+    // ==========================================
+
+    function showError(message, fields) {
+
+      // Afficher le message
+      errorMessage.textContent = message;
+
+      errorMessage.classList.add("show-error");
+
+      // Ajouter une bordure rouge
+      fields.forEach(function (field) {
+
+        field.classList.add("input-error");
+
+        field.setAttribute("aria-invalid", "true");
+
+      });
+
+    }
+
+
+    // ==========================================
+    // 4. SUPPRESSION DES ERREURS
+    // ==========================================
+
+    function clearError() {
+
+      // Supprimer le message
+      errorMessage.textContent = "";
+
+      errorMessage.classList.remove("show-error");
+
+      // Supprimer les bordures rouges
+      usernameField.classList.remove("input-error");
+      passwordField.classList.remove("input-error");
+
+      usernameField.removeAttribute("aria-invalid");
+      passwordField.removeAttribute("aria-invalid");
+
+    }
+
+    // Effacer les erreurs lorsque l'utilisateur écrit
+    usernameField.addEventListener("input", clearError);
+
+    passwordField.addEventListener("input", clearError);
+
+
+    // ==========================================
+    // 5. VALIDATION ET CONNEXION
     // ==========================================
 
     document.getElementById("lf").onsubmit = function (e) {
 
-      // Empêcher le rechargement de la page
       e.preventDefault();
 
-      // Récupérer les valeurs saisies
-      const username = document.getElementById("u").value.trim();
-      const password = document.getElementById("p").value;
+      const username = usernameField.value.trim();
+      const password = passwordField.value;
 
-      // Récupérer la zone des messages d'erreur
-      const error = document.getElementById("err");
-
-      // Effacer l'ancien message
-      error.textContent = "";
+      // Réinitialiser les erreurs
+      clearError();
 
 
-      // Vérifier si les deux champs sont vides
+      // Vérifier les deux champs
       if (username === "" && password.trim() === "") {
 
-        error.textContent = "Veuillez remplir tous les champs.";
+        showError(
+          "Veuillez remplir tous les champs.",
+          [usernameField, passwordField]
+        );
 
-        document.getElementById("u").focus();
+        usernameField.focus();
 
         return;
 
@@ -190,9 +252,12 @@
       // Vérifier le nom d'utilisateur
       if (username === "") {
 
-        error.textContent = "Veuillez saisir votre identifiant.";
+        showError(
+          "Veuillez saisir votre identifiant.",
+          [usernameField]
+        );
 
-        document.getElementById("u").focus();
+        usernameField.focus();
 
         return;
 
@@ -202,9 +267,12 @@
       // Vérifier le mot de passe
       if (password.trim() === "") {
 
-        error.textContent = "Veuillez saisir votre mot de passe.";
+        showError(
+          "Veuillez saisir votre mot de passe.",
+          [passwordField]
+        );
 
-        document.getElementById("p").focus();
+        passwordField.focus();
 
         return;
 
@@ -220,7 +288,12 @@
       } else {
 
         // Connexion échouée
-        error.textContent = "Identifiants incorrects.";
+        showError(
+          "Identifiant ou mot de passe incorrect.",
+          [usernameField, passwordField]
+        );
+
+        passwordField.focus();
 
       }
 
@@ -228,7 +301,7 @@
 
 
     // ==========================================
-    // 3. AFFICHER / MASQUER LE MOT DE PASSE
+    // 6. AFFICHER / MASQUER LE MOT DE PASSE
     // ==========================================
 
     const passwordInput = document.getElementById("p");
