@@ -1,4 +1,3 @@
-
 /* ==========================================
    1. VARIABLES ET COULEURS
    ========================================== */
@@ -15,6 +14,7 @@
 }
 
 /* Mode sombre */
+
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #12141c;
@@ -27,6 +27,7 @@
     --bad: #ff7a7a;
   }
 }
+
 
 /* ==========================================
    2. STYLE GENERAL
@@ -48,6 +49,7 @@ body {
     Roboto, sans-serif;
   line-height: 1.5;
 }
+
 
 /* ==========================================
    3. EN-TETE
@@ -89,6 +91,7 @@ h1 {
   cursor: pointer;
 }
 
+
 /* ==========================================
    4. NAVIGATION
    ========================================== */
@@ -121,6 +124,7 @@ nav a.on {
   border-color: var(--pri);
 }
 
+
 /* ==========================================
    5. CONTENU PRINCIPAL
    ========================================== */
@@ -147,6 +151,7 @@ h3 {
   margin: 18px 0 8px;
   font-size: 1rem;
 }
+
 
 /* ==========================================
    6. STATISTIQUES
@@ -177,6 +182,7 @@ h3 {
   color: var(--mut);
   font-size: .8rem;
 }
+
 
 /* ==========================================
    7. CARTES DU DASHBOARD
@@ -210,6 +216,7 @@ h3 {
   font-size: .85rem;
 }
 
+
 /* ==========================================
    8. FORMULAIRES GENERAUX
    ========================================== */
@@ -242,6 +249,7 @@ form button {
   cursor: pointer;
   font-size: .95rem;
 }
+
 
 /* ==========================================
    9. TABLEAUX
@@ -293,11 +301,13 @@ th {
   padding: 10px 0;
 }
 
+
 /* ==========================================
    10. EDUGEST - INTERFACE DE CONNEXION
    ========================================== */
 
 /* Arrière-plan */
+
 .login-wrap {
   min-height: 100vh;
   display: flex;
@@ -311,7 +321,9 @@ th {
   );
 }
 
+
 /* Carte de connexion */
+
 .login {
   width: 100%;
   max-width: 420px;
@@ -322,7 +334,9 @@ th {
   box-shadow: 0 15px 45px rgba(23, 46, 83, 0.10);
 }
 
+
 /* Logo */
+
 .login-logo {
   width: 65px;
   height: 65px;
@@ -335,7 +349,9 @@ th {
   justify-content: center;
 }
 
+
 /* Nom EduGest */
+
 .login h1 {
   font-size: 30px;
   font-weight: 750;
@@ -345,7 +361,9 @@ th {
   margin-bottom: 4px;
 }
 
+
 /* Sous-titre */
+
 .login-brand {
   text-align: center;
   font-size: 13px;
@@ -357,28 +375,36 @@ th {
   margin-bottom: 18px;
 }
 
+
 /* Séparateur */
+
 .login-separator {
   height: 1px;
   background: #e2e8f0;
   margin: 24px 0;
 }
 
+
 /* Titre de bienvenue */
+
 .login h2 {
   font-size: 22px;
   color: #172e53;
   margin-bottom: 5px;
 }
 
+
 /* Description */
+
 .login-description {
   font-size: 13px;
   color: #64748b;
   margin-bottom: 24px;
 }
 
+
 /* Formulaire de connexion */
+
 .login form {
   display: flex;
   flex-direction: column;
@@ -386,14 +412,18 @@ th {
   margin: 0;
 }
 
+
 /* Labels */
+
 .login label {
   font-size: 13px;
   font-weight: 600;
   color: #334155;
 }
 
+
 /* Champs de saisie */
+
 .login input {
   width: 100%;
   padding: 13px;
@@ -405,19 +435,25 @@ th {
   transition: 0.2s;
 }
 
+
 /* Texte indicatif */
+
 .login input::placeholder {
   color: #64748b;
 }
 
+
 /* Champ sélectionné */
+
 .login input:focus {
   outline: none;
   border-color: #315a94;
   box-shadow: 0 0 0 3px rgba(49, 90, 148, 0.10);
 }
 
+
 /* Bouton de connexion */
+
 .login form button {
   width: 100%;
   padding: 13px;
@@ -431,13 +467,17 @@ th {
   transition: 0.2s;
 }
 
+
 /* Animation du bouton */
+
 .login form button:hover {
   background: #254878;
   transform: translateY(-1px);
 }
 
+
 /* Messages d'erreur */
+
 .err {
   color: var(--bad);
   font-size: .88rem;
@@ -449,7 +489,9 @@ th {
   color: #dc2626;
 }
 
+
 /* Indication de démonstration */
+
 .hint {
   margin-top: 14px;
   font-size: .8rem;
@@ -457,7 +499,9 @@ th {
   text-align: center;
 }
 
+
 /* Pied de page */
+
 .login-footer {
   margin-top: 24px;
   padding-top: 16px;
@@ -467,29 +511,37 @@ th {
   text-align: center;
 }
 
+
 /* Adaptation aux petits écrans */
+
 @media (max-width: 480px) {
   .login {
     padding: 24px;
   }
 }
 
+
 /* ==========================================
    11. AFFICHER / MASQUER LE MOT DE PASSE
    ========================================== */
 
 /* Conteneur du champ et de l'icône */
+
 .login .password-wrapper {
   position: relative;
   width: 100%;
 }
 
+
 /* Réserver un espace pour l'icône */
+
 .login .password-wrapper input {
   padding-right: 48px;
 }
 
+
 /* Bouton en forme d'œil */
+
 .login form .toggle-password {
   position: absolute;
   right: 6px;
@@ -507,42 +559,54 @@ th {
   cursor: pointer;
 }
 
+
 /* Effet au survol de l'icône */
+
 .login form .toggle-password:hover {
   background: transparent;
   color: #172e53;
   transform: translateY(-50%);
 }
 
+
 /* Sélection de l'icône au clavier */
+
 .login form .toggle-password:focus-visible {
   outline: 2px solid #315a94;
   outline-offset: 2px;
 }
+
 
 /* ==========================================
    12. GESTION DES ERREURS DE CONNEXION
    ========================================== */
 
 /* Champ invalide */
+
 .login #lf input.input-error {
   border: 1px solid #dc2626;
   background: #fffafa;
 }
 
+
 /* Champ invalide sélectionné */
+
 .login #lf input.input-error:focus {
   border-color: #dc2626;
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10);
 }
 
+
 /* Zone d'erreur vide */
+
 .login #lf .err {
   min-height: 0;
   margin: 0;
 }
 
+
 /* Encadré du message d'erreur */
+
 .login #lf .err.show-error {
   background: #fef2f2;
   border: 1px solid #fecaca;
@@ -555,7 +619,9 @@ th {
   animation: errorAppear 0.2s ease-in-out;
 }
 
+
 /* Animation du message */
+
 @keyframes errorAppear {
   from {
     opacity: 0;
@@ -568,9 +634,94 @@ th {
   }
 }
 
+
 /* Respecter les préférences d'accessibilité */
+
 @media (prefers-reduced-motion: reduce) {
   .login #lf .err.show-error {
     animation: none;
   }
+}
+
+
+/* ==========================================
+   13. BOUTON DE REINITIALISATION
+   ========================================== */
+
+/* Style du bouton Réinitialiser */
+
+.login form .reset-button {
+  width: 100%;
+  padding: 12px;
+  background: #ffffff;
+  color: #172e53;
+  border: 1px solid #dbe2ea;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+
+  /* Alignement de l'icône et du texte */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+
+/* Effet au survol */
+
+.login form .reset-button:hover {
+  background: #f0f4fa;
+  border-color: #315a94;
+  transform: translateY(-1px);
+}
+
+
+/* Navigation au clavier */
+
+.login form .reset-button:focus-visible {
+  outline: 2px solid #315a94;
+  outline-offset: 2px;
+}
+
+
+/* Style de l'icône */
+
+.login form .reset-button svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+
+/* Rotation de l'icône au survol */
+
+.login form .reset-button:hover svg {
+  transform: rotate(-45deg);
+}
+
+
+/* Respecter les préférences d'accessibilité */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .login form .reset-button {
+    transition: none;
+  }
+
+  .login form .reset-button:hover {
+    transform: none;
+  }
+
+  .login form .reset-button svg {
+    transition: none;
+  }
+
+  .login form .reset-button:hover svg {
+    transform: none;
+  }
+
 }
