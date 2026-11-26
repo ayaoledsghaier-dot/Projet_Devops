@@ -58,7 +58,7 @@
       </div>
 
       <!-- Formulaire de connexion -->
-      <form id="lf">
+      <form id="lf" novalidate>
 
         <!-- Nom d'utilisateur -->
         <label for="u">Nom d’utilisateur</label>
@@ -123,7 +123,7 @@
         </div>
 
         <!-- Message d'erreur -->
-        <div class="err" id="err"></div>
+        <div class="err" id="err" aria-live="polite"></div>
 
         <!-- Bouton de connexion -->
         <button type="submit">
@@ -156,24 +156,71 @@
 
 
     // ==========================================
-    // 2. CONNEXION DE L'UTILISATEUR
+    // 2. VALIDATION ET CONNEXION DE L'UTILISATEUR
     // ==========================================
 
     document.getElementById("lf").onsubmit = function (e) {
 
+      // Empêcher le rechargement de la page
       e.preventDefault();
 
-      if (login(
-        document.getElementById("u").value.trim(),
-        document.getElementById("p").value
-      )) {
+      // Récupérer les valeurs saisies
+      const username = document.getElementById("u").value.trim();
+      const password = document.getElementById("p").value;
 
+      // Récupérer la zone des messages d'erreur
+      const error = document.getElementById("err");
+
+      // Effacer l'ancien message
+      error.textContent = "";
+
+
+      // Vérifier si les deux champs sont vides
+      if (username === "" && password.trim() === "") {
+
+        error.textContent = "Veuillez remplir tous les champs.";
+
+        document.getElementById("u").focus();
+
+        return;
+
+      }
+
+
+      // Vérifier le nom d'utilisateur
+      if (username === "") {
+
+        error.textContent = "Veuillez saisir votre identifiant.";
+
+        document.getElementById("u").focus();
+
+        return;
+
+      }
+
+
+      // Vérifier le mot de passe
+      if (password.trim() === "") {
+
+        error.textContent = "Veuillez saisir votre mot de passe.";
+
+        document.getElementById("p").focus();
+
+        return;
+
+      }
+
+
+      // Vérifier les identifiants
+      if (login(username, password)) {
+
+        // Connexion réussie
         location.href = "dashboard.html";
 
       } else {
 
-        document.getElementById("err").textContent =
-          "Identifiants incorrects.";
+        // Connexion échouée
+        error.textContent = "Identifiants incorrects.";
 
       }
 
