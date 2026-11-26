@@ -1,38 +1,416 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connexion – École Privée</title>
-<link rel="stylesheet" href="css/style.css">
+
+  <meta charset="utf-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>EduGest | Connexion</title>
+
+  <link rel="stylesheet" href="css/style.css">
+
 </head>
+
 <body>
-<div class="login-wrap">
-  <div class="login">
-    <h1>🏫 École Privée</h1>
-    <div class="sub">Connectez-vous pour accéder à la gestion</div>
-    <form id="lf">
-      <label for="u">Nom d’utilisateur</label>
-      <input id="u" autocomplete="username" required>
-      <label for="p">Mot de passe</label>
-      <input id="p" type="password" autocomplete="current-password" required>
-      <div class="err" id="err"></div>
-      <button>Se connecter</button>
-    </form>
-    <div class="hint">Compte démo : admin / admin123</div>
+
+  <div class="login-wrap">
+
+    <div class="login">
+
+      <!-- Logo -->
+      <div class="login-logo">
+
+        <svg width="36"
+             height="36"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+          <path d="M22 10L12 5L2 10L12 15L22 10Z"/>
+          <path d="M6 12V17C9 20 15 20 18 17V12"/>
+          <path d="M22 10V16"/>
+
+        </svg>
+
+      </div>
+
+      <!-- Nom de l'application -->
+      <h1>EduGest</h1>
+
+      <div class="login-brand">
+        Plateforme de gestion scolaire
+      </div>
+
+      <div class="login-separator"></div>
+
+      <h2>Bienvenue</h2>
+
+      <div class="login-description">
+        Connectez-vous à votre espace administration.
+      </div>
+
+      <!-- Formulaire de connexion -->
+      <form id="lf" novalidate>
+
+        <!-- Nom d'utilisateur -->
+        <label for="u">Nom d’utilisateur</label>
+
+        <input
+          id="u"
+          type="text"
+          placeholder="Votre identifiant"
+          autocomplete="username"
+          aria-describedby="err"
+          required
+        >
+
+        <!-- Mot de passe -->
+        <label for="p">Mot de passe</label>
+
+        <div class="password-wrapper">
+
+          <input
+            id="p"
+            type="password"
+            placeholder="Votre mot de passe"
+            autocomplete="current-password"
+            aria-describedby="err"
+            required
+          >
+
+          <!-- Bouton afficher / masquer -->
+          <button
+            type="button"
+            id="togglePassword"
+            class="toggle-password"
+            aria-label="Afficher le mot de passe"
+            aria-pressed="false"
+          >
+
+            <svg width="20"
+                 height="20"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+              <path d="M2 12S5.5 5 12 5s10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+
+              <circle cx="12" cy="12" r="3"/>
+
+              <line
+                id="eyeSlash"
+                x1="3"
+                y1="3"
+                x2="21"
+                y2="21"
+                style="display:none"
+              />
+
+            </svg>
+
+          </button>
+
+        </div>
+
+        <!-- Message d'erreur -->
+        <div
+          class="err"
+          id="err"
+          aria-live="polite"
+        ></div>
+
+        <!-- Bouton de connexion -->
+        <button type="submit">
+          Se connecter →
+        </button>
+
+        <!-- Bouton de réinitialisation avec icône -->
+        <button
+          type="button"
+          id="resetForm"
+          class="reset-button"
+        >
+
+          <svg width="18"
+               height="18"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               aria-hidden="true">
+
+            <path d="M3 12a9 9 0 1 1 9 9
+                     9 9 0 0 1-6.74-3.04L3 15"/>
+
+            <path d="M3 21v-6h6"/>
+
+          </svg>
+
+          Réinitialiser
+
+        </button>
+
+      </form>
+
+      <!-- Pied de page -->
+      <div class="login-footer">
+        © 2026 EduGest — Gestion scolaire
+      </div>
+
+    </div>
+
   </div>
-</div>
-<script src="js/auth.js"></script>
-<script>
-if (session()) location.href = "dashboard.html";
-document.getElementById("lf").onsubmit = function (e) {
-  e.preventDefault();
-  if (login(document.getElementById("u").value.trim(), document.getElementById("p").value)) {
-    location.href = "dashboard.html";
-  } else {
-    document.getElementById("err").textContent = "Identifiants incorrects.";
-  }
-};
-</script>
+
+  <!-- Authentification -->
+  <script src="js/auth.js"></script>
+
+  <script>
+
+    // ==========================================
+    // 1. VERIFICATION DE LA SESSION
+    // ==========================================
+
+    if (session()) {
+      location.href = "dashboard.html";
+    }
+
+
+    // ==========================================
+    // 2. RECUPERATION DES CHAMPS
+    // ==========================================
+
+    const usernameField = document.getElementById("u");
+
+    const passwordField = document.getElementById("p");
+
+    const errorMessage = document.getElementById("err");
+
+
+    // ==========================================
+    // 3. AFFICHAGE DES ERREURS
+    // ==========================================
+
+    function showError(message, fields) {
+
+      // Afficher le message
+      errorMessage.textContent = message;
+
+      errorMessage.classList.add("show-error");
+
+      // Ajouter une bordure rouge
+      fields.forEach(function (field) {
+
+        field.classList.add("input-error");
+
+        field.setAttribute("aria-invalid", "true");
+
+      });
+
+    }
+
+
+    // ==========================================
+    // 4. SUPPRESSION DES ERREURS
+    // ==========================================
+
+    function clearError() {
+
+      // Supprimer le message
+      errorMessage.textContent = "";
+
+      errorMessage.classList.remove("show-error");
+
+      // Supprimer les bordures rouges
+      usernameField.classList.remove("input-error");
+
+      passwordField.classList.remove("input-error");
+
+      usernameField.removeAttribute("aria-invalid");
+
+      passwordField.removeAttribute("aria-invalid");
+
+    }
+
+    // Effacer les erreurs lorsque l'utilisateur écrit
+    usernameField.addEventListener("input", clearError);
+
+    passwordField.addEventListener("input", clearError);
+
+
+    // ==========================================
+    // 5. VALIDATION ET CONNEXION
+    // ==========================================
+
+    document.getElementById("lf").onsubmit = function (e) {
+
+      e.preventDefault();
+
+      const username = usernameField.value.trim();
+
+      const password = passwordField.value;
+
+      // Réinitialiser les erreurs
+      clearError();
+
+
+      // Vérifier les deux champs
+      if (username === "" && password.trim() === "") {
+
+        showError(
+          "Veuillez remplir tous les champs.",
+          [usernameField, passwordField]
+        );
+
+        usernameField.focus();
+
+        return;
+
+      }
+
+
+      // Vérifier le nom d'utilisateur
+      if (username === "") {
+
+        showError(
+          "Veuillez saisir votre identifiant.",
+          [usernameField]
+        );
+
+        usernameField.focus();
+
+        return;
+
+      }
+
+
+      // Vérifier le mot de passe
+      if (password.trim() === "") {
+
+        showError(
+          "Veuillez saisir votre mot de passe.",
+          [passwordField]
+        );
+
+        passwordField.focus();
+
+        return;
+
+      }
+
+
+      // Vérifier les identifiants
+      if (login(username, password)) {
+
+        // Connexion réussie
+        location.href = "dashboard.html";
+
+      } else {
+
+        // Connexion échouée
+        showError(
+          "Identifiant ou mot de passe incorrect.",
+          [usernameField, passwordField]
+        );
+
+        passwordField.focus();
+
+      }
+
+    };
+
+
+    // ==========================================
+    // 6. AFFICHER / MASQUER LE MOT DE PASSE
+    // ==========================================
+
+    const passwordInput = document.getElementById("p");
+
+    const togglePassword =
+      document.getElementById("togglePassword");
+
+    const eyeSlash = document.getElementById("eyeSlash");
+
+
+    togglePassword.addEventListener("click", function () {
+
+      const isHidden = passwordInput.type === "password";
+
+      // Modifier le type du champ
+      passwordInput.type = isHidden ? "text" : "password";
+
+      // Modifier l'icône
+      eyeSlash.style.display = isHidden ? "block" : "none";
+
+      // Modifier le texte d'accessibilité
+      togglePassword.setAttribute(
+        "aria-label",
+        isHidden
+          ? "Masquer le mot de passe"
+          : "Afficher le mot de passe"
+      );
+
+      togglePassword.setAttribute(
+        "aria-pressed",
+        String(isHidden)
+      );
+
+    });
+
+
+    // ==========================================
+    // 7. REINITIALISATION DU FORMULAIRE
+    // ==========================================
+
+    const resetForm = document.getElementById("resetForm");
+
+    resetForm.addEventListener("click", function () {
+
+      // Vider les champs
+      usernameField.value = "";
+
+      passwordField.value = "";
+
+      // Supprimer les messages d'erreur
+      // et les bordures rouges
+      clearError();
+
+      // Masquer de nouveau le mot de passe
+      passwordInput.type = "password";
+
+      // Réinitialiser l'icône du mot de passe
+      eyeSlash.style.display = "none";
+
+      // Réinitialiser les attributs d'accessibilité
+      togglePassword.setAttribute(
+        "aria-label",
+        "Afficher le mot de passe"
+      );
+
+      togglePassword.setAttribute(
+        "aria-pressed",
+        "false"
+      );
+
+      // Replacer le curseur sur l'identifiant
+      usernameField.focus();
+
+    });
+
+  </script>
+
 </body>
+
 </html>
