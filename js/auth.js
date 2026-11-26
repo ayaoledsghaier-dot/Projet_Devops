@@ -62,19 +62,53 @@ function login(u, p) {
 
 
 // ==========================================
-// 4. RÉCUPÉRATION DE LA SESSION
+// 4. VALIDATION DE LA SESSION
 // ==========================================
 
 function session() {
 
   try {
 
-    return JSON.parse(
+    // Récupérer la session enregistrée
+    const data = JSON.parse(
       sessionStorage.getItem(SKEY)
     );
 
+    // Vérifier si une session existe
+    if (!data) {
+      return null;
+    }
+
+    // Vérifier la validité des informations
+    if (
+      typeof data.u !== "string" ||
+      typeof data.role !== "string"
+    ) {
+
+      sessionStorage.removeItem(SKEY);
+      return null;
+
+    }
+
+    // Vérifier que le compte et le rôle existent
+    const user = USERS.find(
+      a => a.u === data.u && a.role === data.role
+    );
+
+    if (!user) {
+
+      sessionStorage.removeItem(SKEY);
+      return null;
+
+    }
+
+    // Retourner la session valide
+    return data;
+
   } catch (e) {
 
+    // Supprimer une session corrompue
+    sessionStorage.removeItem(SKEY);
     return null;
 
   }
@@ -103,7 +137,7 @@ function logout() {
 
 function guard() {
 
-  // Vérifier si l'utilisateur est connecté
+  // Vérifier si la session est valide
   if (!session()) {
 
     location.href = ROOT + "index.html";
