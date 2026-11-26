@@ -3,7 +3,6 @@
 <html lang="fr">
 
 <head>
-
   <meta charset="utf-8">
 
   <meta name="viewport"
@@ -12,7 +11,6 @@
   <title>EduGest | Connexion</title>
 
   <link rel="stylesheet" href="css/style.css">
-
 </head>
 
 <body>
@@ -138,6 +136,17 @@
 
       </form>
 
+      <!-- Informations du compte démo -->
+      <div class="hint">
+        Compte démo : admin / admin123
+      </div>
+
+      <!-- Lien vers l'inscription -->
+      <div class="hint">
+        Pas encore de compte ?
+        <a href="register.html">Créer un compte</a>
+      </div>
+
       <!-- Pied de page -->
       <div class="login-footer">
         © 2026 EduGest — Gestion scolaire
@@ -176,12 +185,10 @@
 
     function showError(message, fields) {
 
-      // Afficher le message
       errorMessage.textContent = message;
 
       errorMessage.classList.add("show-error");
 
-      // Ajouter une bordure rouge
       fields.forEach(function (field) {
 
         field.classList.add("input-error");
@@ -199,12 +206,10 @@
 
     function clearError() {
 
-      // Supprimer le message
       errorMessage.textContent = "";
 
       errorMessage.classList.remove("show-error");
 
-      // Supprimer les bordures rouges
       usernameField.classList.remove("input-error");
       passwordField.classList.remove("input-error");
 
@@ -230,7 +235,6 @@
       const username = usernameField.value.trim();
       const password = passwordField.value;
 
-      // Réinitialiser les erreurs
       clearError();
 
 
@@ -282,12 +286,10 @@
       // Vérifier les identifiants
       if (login(username, password)) {
 
-        // Connexion réussie
         location.href = "dashboard.html";
 
       } else {
 
-        // Connexion échouée
         showError(
           "Identifiant ou mot de passe incorrect.",
           [usernameField, passwordField]
@@ -316,13 +318,10 @@
 
       const isHidden = passwordInput.type === "password";
 
-      // Modifier le type du champ
       passwordInput.type = isHidden ? "text" : "password";
 
-      // Modifier l'icône
       eyeSlash.style.display = isHidden ? "block" : "none";
 
-      // Modifier le texte d'accessibilité
       togglePassword.setAttribute(
         "aria-label",
         isHidden
