@@ -3,6 +3,7 @@
 <html lang="fr">
 
 <head>
+
   <meta charset="utf-8">
 
   <meta name="viewport"
@@ -11,6 +12,7 @@
   <title>EduGest | Connexion</title>
 
   <link rel="stylesheet" href="css/style.css">
+
 </head>
 
 <body>
@@ -58,6 +60,7 @@
       <!-- Formulaire de connexion -->
       <form id="lf">
 
+        <!-- Nom d'utilisateur -->
         <label for="u">Nom d’utilisateur</label>
 
         <input
@@ -68,15 +71,56 @@
           required
         >
 
+        <!-- Mot de passe -->
         <label for="p">Mot de passe</label>
 
-        <input
-          id="p"
-          type="password"
-          placeholder="Votre mot de passe"
-          autocomplete="current-password"
-          required
-        >
+        <div class="password-wrapper">
+
+          <input
+            id="p"
+            type="password"
+            placeholder="Votre mot de passe"
+            autocomplete="current-password"
+            required
+          >
+
+          <!-- Bouton afficher / masquer -->
+          <button
+            type="button"
+            id="togglePassword"
+            class="toggle-password"
+            aria-label="Afficher le mot de passe"
+            aria-pressed="false"
+          >
+
+            <svg width="20"
+                 height="20"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+              <path d="M2 12S5.5 5 12 5s10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+
+              <circle cx="12" cy="12" r="3"/>
+
+              <line
+                id="eyeSlash"
+                x1="3"
+                y1="3"
+                x2="21"
+                y2="21"
+                style="display:none"
+              />
+
+            </svg>
+
+          </button>
+
+        </div>
 
         <!-- Message d'erreur -->
         <div class="err" id="err"></div>
@@ -102,9 +146,18 @@
 
   <script>
 
+    // ==========================================
+    // 1. VÉRIFICATION DE LA SESSION
+    // ==========================================
+
     if (session()) {
       location.href = "dashboard.html";
     }
+
+
+    // ==========================================
+    // 2. CONNEXION DE L'UTILISATEUR
+    // ==========================================
 
     document.getElementById("lf").onsubmit = function (e) {
 
@@ -125,6 +178,44 @@
       }
 
     };
+
+
+    // ==========================================
+    // 3. AFFICHER / MASQUER LE MOT DE PASSE
+    // ==========================================
+
+    const passwordInput = document.getElementById("p");
+
+    const togglePassword =
+      document.getElementById("togglePassword");
+
+    const eyeSlash = document.getElementById("eyeSlash");
+
+
+    togglePassword.addEventListener("click", function () {
+
+      const isHidden = passwordInput.type === "password";
+
+      // Modifier le type du champ
+      passwordInput.type = isHidden ? "text" : "password";
+
+      // Modifier l'icône
+      eyeSlash.style.display = isHidden ? "block" : "none";
+
+      // Modifier le texte d'accessibilité
+      togglePassword.setAttribute(
+        "aria-label",
+        isHidden
+          ? "Masquer le mot de passe"
+          : "Afficher le mot de passe"
+      );
+
+      togglePassword.setAttribute(
+        "aria-pressed",
+        String(isHidden)
+      );
+
+    });
 
   </script>
 

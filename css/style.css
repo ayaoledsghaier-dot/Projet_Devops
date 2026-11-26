@@ -473,3 +473,49 @@ th {
     padding: 24px;
   }
 }
+
+/* ==========================================
+   11. AFFICHER / MASQUER LE MOT DE PASSE
+   ========================================== */
+
+/* Conteneur du champ et de l'icône */
+.login .password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+/* Réserver un espace pour l'icône */
+.login .password-wrapper input {
+  padding-right: 48px;
+}
+
+/* Bouton en forme d'œil */
+.login form .toggle-password {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  color: #64748b;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Effet au survol de l'icône */
+.login form .toggle-password:hover {
+  background: transparent;
+  color: #172e53;
+  transform: translateY(-50%);
+}
+
+/* Sélection de l'icône au clavier */
+.login form .toggle-password:focus-visible {
+  outline: 2px solid #315a94;
+  outline-offset: 2px;
+}
