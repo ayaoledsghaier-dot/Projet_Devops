@@ -68,7 +68,13 @@
 
                         <label for="e3">Élève *</label>
 
-                        <select id="e3" required></select>
+                        <select id="e3" required>
+
+                            <option value="" disabled selected>
+                                Sélectionner un élève
+                            </option>
+
+                        </select>
 
                     </div>
 
@@ -78,6 +84,11 @@
                         <label for="m3">Mois du paiement *</label>
 
                         <select id="m3" required>
+
+                            <option value="" disabled selected>
+                                Sélectionner un mois
+                            </option>
+
                             <option>Septembre</option>
                             <option>Octobre</option>
                             <option>Novembre</option>
@@ -88,6 +99,7 @@
                             <option>Avril</option>
                             <option>Mai</option>
                             <option>Juin</option>
+
                         </select>
 
                     </div>
@@ -114,7 +126,7 @@
                     </div>
 
                     <!-- ====================================== -->
-                    <!-- NOUVEAU : MODES DE PAIEMENT            -->
+                    <!-- MODES DE PAIEMENT                      -->
                     <!-- ====================================== -->
 
                     <fieldset class="paiement-mode">

@@ -7,13 +7,52 @@ layout("paiements");
 
 
 // ==========================================
-// 2. AFFICHAGE DES DONNÉES
+// 2. PRÉPARATION DE LA LISTE DES ÉLÈVES
+// ==========================================
+
+function preparerListeEleves() {
+
+    // Récupérer les élèves enregistrés
+    fillStudents("e3");
+
+    // Récupérer la liste déroulante
+    const listeEleves = $("e3");
+
+    // Supprimer les anciennes options indicatives
+    Array.from(listeEleves.options).forEach(option => {
+
+        if (option.value === "") {
+            option.remove();
+        }
+
+    });
+
+    // Créer le texte indicatif
+    const option = document.createElement("option");
+
+    option.value = "";
+    option.textContent = "Sélectionner un élève";
+
+    // Empêcher la sélection comme valeur valide
+    option.disabled = true;
+    option.defaultSelected = true;
+
+    // Ajouter le texte au début de la liste
+    listeEleves.prepend(option);
+
+    // Afficher le texte indicatif
+    listeEleves.value = "";
+}
+
+
+// ==========================================
+// 3. AFFICHAGE DES DONNÉES
 // ==========================================
 
 function render() {
 
-    // Remplir la liste des élèves
-    fillStudents("e3");
+    // Préparer la liste des élèves
+    preparerListeEleves();
 
     // Afficher la situation par élève
     $("sit").innerHTML = rows(
@@ -58,7 +97,7 @@ function render() {
 
 
 // ==========================================
-// 3. RÉINITIALISATION DU FORMULAIRE
+// 4. RÉINITIALISATION DU FORMULAIRE
 // ==========================================
 
 function reinitialiserFormulaire() {
@@ -66,13 +105,13 @@ function reinitialiserFormulaire() {
     // Réinitialiser le formulaire
     $("f3").reset();
 
-    // Désélectionner l'élève
-    $("e3").selectedIndex = -1;
+    // Réafficher "Sélectionner un élève"
+    $("e3").value = "";
 
-    // Désélectionner le mois
-    $("m3").selectedIndex = -1;
+    // Réafficher "Sélectionner un mois"
+    $("m3").value = "";
 
-    // Vider le montant
+    // Réafficher "Saisir le montant"
     $("v3").value = "";
 
     // Désélectionner tous les modes de paiement
@@ -87,7 +126,7 @@ function reinitialiserFormulaire() {
 
 
 // ==========================================
-// 4. ENREGISTREMENT D'UN PAIEMENT
+// 5. ENREGISTREMENT D'UN PAIEMENT
 // ==========================================
 
 $("f3").onsubmit = e => {
@@ -137,14 +176,14 @@ $("f3").onsubmit = e => {
     // Actualiser les tableaux
     render();
 
-    // Vider tous les champs après l'enregistrement
+    // Réinitialiser tous les champs
     reinitialiserFormulaire();
 
 };
 
 
 // ==========================================
-// 5. AFFICHAGE INITIAL
+// 6. AFFICHAGE INITIAL
 // ==========================================
 
 render();

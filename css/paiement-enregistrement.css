@@ -1,4 +1,48 @@
 /* ==========================================
+   POSITIONNEMENT DU MONTANT ET DE LA DEVISE
+   ========================================== */
+
+/* Conteneur du montant */
+
+.paiement-montant {
+    position: relative;
+}
+
+/* Champ de saisie du montant */
+
+.paiement-enregistrement .paiement-montant input {
+    width: 100%;
+    padding-right: 45px;
+    box-sizing: border-box;
+}
+
+/* Apparence du texte "Saisir le montant" */
+
+.paiement-montant input::placeholder {
+    color: #757575;
+    font-weight: 400;
+    font-size: 1em;
+    opacity: 1;
+}
+
+/* Positionnement et apparence du DT */
+
+.paiement-montant span {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    color: #757575;
+    font-weight: 400;
+    font-size: inherit;
+    font-family: inherit;
+
+    pointer-events: none;
+}
+
+
+/* ==========================================
    MODE DE PAIEMENT
    ========================================== */
 
@@ -59,7 +103,10 @@
     color: #172e53;
 }
 
-/* Adaptation aux petits écrans */
+
+/* ==========================================
+   ADAPTATION AUX PETITS ÉCRANS
+   ========================================== */
 
 @media (max-width: 600px) {
 
