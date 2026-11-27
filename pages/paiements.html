@@ -36,6 +36,7 @@
                 <div class="paiement-entete">
 
                     <div class="paiement-icone">
+
                         <svg width="28" height="28"
                             viewBox="0 0 24 24"
                             fill="none"
@@ -51,6 +52,7 @@
                             <path d="M6 15h4"/>
 
                         </svg>
+
                     </div>
 
                     <div>
@@ -70,7 +72,10 @@
 
                 </div>
 
-                <!-- Formulaire de paiement -->
+                <!-- ====================================== -->
+                <!-- FORMULAIRE DE PAIEMENT                 -->
+                <!-- ====================================== -->
+
                 <form id="f3" class="paiement-formulaire">
 
                     <!-- Sélection de l'élève -->
@@ -212,28 +217,66 @@
 
                     <!-- Information sur les champs obligatoires -->
                     <p class="paiement-information">
+
                         * Champs obligatoires
+
                     </p>
 
-                    <!-- Bouton d'enregistrement -->
-                    <button type="submit" class="paiement-bouton">
+                    <!-- ====================================== -->
+                    <!-- BOUTONS DU FORMULAIRE                  -->
+                    <!-- ====================================== -->
 
-                        <svg width="20" height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true">
+                    <div class="paiement-actions">
 
-                            <path d="M20 6L9 17l-5-5"/>
+                        <!-- Bouton d'enregistrement -->
+                        <button
+                            type="submit"
+                            class="paiement-bouton"
+                        >
 
-                        </svg>
+                            <svg width="20" height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true">
 
-                        Enregistrer le paiement
+                                <path d="M20 6L9 17l-5-5"/>
 
-                    </button>
+                            </svg>
+
+                            Enregistrer le paiement
+
+                        </button>
+
+                        <!-- Bouton de réinitialisation -->
+                        <button
+                            type="button"
+                            id="btnReinitialiser"
+                            class="paiement-reinitialiser"
+                        >
+
+                            <svg width="20" height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true">
+
+                                <path d="M3 12a9 9 0 1 1 9 9"/>
+                                <path d="M3 4v8h8"/>
+
+                            </svg>
+
+                            Réinitialiser
+
+                        </button>
+
+                    </div>
 
                 </form>
 
