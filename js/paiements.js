@@ -126,7 +126,36 @@ function reinitialiserFormulaire() {
 
 
 // ==========================================
-// 5. ENREGISTREMENT D'UN PAIEMENT
+// 5. MESSAGE DE CONFIRMATION
+// ==========================================
+
+// Variable permettant de gérer la durée du message
+let minuterieConfirmation;
+
+// Fonction d'affichage du message
+function afficherConfirmation() {
+
+    // Récupérer le message de confirmation
+    const message = $("messagePaiement");
+
+    // Annuler l'ancienne minuterie si nécessaire
+    clearTimeout(minuterieConfirmation);
+
+    // Afficher le message de réussite
+    message.hidden = false;
+
+    // Masquer automatiquement le message après 5 secondes
+    minuterieConfirmation = setTimeout(() => {
+
+        message.hidden = true;
+
+    }, 5000);
+
+}
+
+
+// ==========================================
+// 6. ENREGISTREMENT D'UN PAIEMENT
 // ==========================================
 
 $("f3").onsubmit = e => {
@@ -179,11 +208,14 @@ $("f3").onsubmit = e => {
     // Réinitialiser tous les champs
     reinitialiserFormulaire();
 
+    // Afficher le message de confirmation
+    afficherConfirmation();
+
 };
 
 
 // ==========================================
-// 6. AFFICHAGE INITIAL
+// 7. AFFICHAGE INITIAL
 // ==========================================
 
 render();

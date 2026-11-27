@@ -1,3 +1,4 @@
+
 /* ==========================================
    POSITIONNEMENT DU MONTANT ET DE LA DEVISE
    ========================================== */
@@ -101,6 +102,34 @@
     background: #e8eef8;
     border-color: #315a94;
     color: #172e53;
+}
+
+
+/* ==========================================
+   MESSAGE DE CONFIRMATION
+   ========================================== */
+
+/* Apparence du message de réussite */
+
+#messagePaiement {
+    background: #dcfce7;
+    color: #166534;
+
+    border: 1px solid #86efac;
+    border-radius: 8px;
+
+    padding: 12px 15px;
+    margin-bottom: 15px;
+
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Masquer le message avant l'enregistrement
+   et après les 5 secondes */
+
+#messagePaiement[hidden] {
+    display: none;
 }
 
 
