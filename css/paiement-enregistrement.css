@@ -1,0 +1,265 @@
+
+/* =============================================
+   DESIGN DU FORMULAIRE D'ENREGISTREMENT
+   DES PAIEMENTS
+   ============================================= */
+
+
+/* 1. Conteneur principal du formulaire */
+
+.paiement-enregistrement {
+    background: #ffffff;
+    border: 1px solid #dce4ee;
+    border-radius: 14px;
+    padding: 25px;
+    margin: 25px 0;
+    box-shadow: 0 4px 15px rgba(23, 46, 83, 0.06);
+}
+
+
+/* 2. En-tête du formulaire */
+
+.paiement-entete {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #e5eaf0;
+}
+
+
+/* 3. Icône de paiement */
+
+.paiement-icone {
+    width: 55px;
+    height: 55px;
+    background: #e8eef8;
+    color: #172e53;
+    border-radius: 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+}
+
+
+/* 4. Titre du formulaire */
+
+.paiement-entete h3 {
+    color: #172e53;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+
+
+/* 5. Description du formulaire */
+
+.paiement-entete p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+
+/* 6. Organisation du formulaire */
+
+.paiement-enregistrement .paiement-formulaire {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 0;
+}
+
+
+/* 7. Organisation des champs */
+
+.paiement-champ {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+
+/* Le champ élève occupe toute la largeur */
+
+.paiement-champ:first-child {
+    grid-column: 1 / -1;
+}
+
+
+/* 8. Libellés des champs */
+
+.paiement-champ label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+
+/* 9. Apparence des champs de saisie */
+
+.paiement-enregistrement .paiement-champ input,
+.paiement-enregistrement .paiement-champ select {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+
+    border: 1px solid #dbe2ea;
+    border-radius: 8px;
+
+    background: #f8fafc;
+    color: #172e53;
+
+    font-size: 14px;
+    box-sizing: border-box;
+
+    transition: border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+
+/* Effet lors de la sélection d'un champ */
+
+.paiement-enregistrement .paiement-champ input:focus,
+.paiement-enregistrement .paiement-champ select:focus {
+    outline: none;
+    border-color: #315a94;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(49, 90, 148, 0.12);
+}
+
+
+/* 10. Conteneur du montant */
+
+.paiement-montant {
+    position: relative;
+}
+
+
+/* Espace réservé à la devise */
+
+.paiement-enregistrement .paiement-montant input {
+    padding-right: 60px;
+}
+
+
+/* Affichage de la devise DT */
+
+.paiement-montant span {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    font-weight: 600;
+    font-size: 14px;
+    color: #64748b;
+
+    pointer-events: none;
+}
+
+
+/* 11. Information sur les champs obligatoires */
+
+.paiement-information {
+    grid-column: 1 / -1;
+    font-size: 12px;
+    color: #64748b;
+    margin: 0;
+}
+
+
+/* 12. Bouton d'enregistrement */
+
+.paiement-enregistrement .paiement-bouton {
+    grid-column: 1 / -1;
+
+    width: 100%;
+    min-height: 48px;
+    padding: 13px;
+
+    background: #172e53;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 9px;
+
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    transition: background 0.2s,
+                transform 0.2s;
+}
+
+
+/* Effet au survol du bouton */
+
+.paiement-enregistrement .paiement-bouton:hover {
+    background: #315a94;
+    transform: translateY(-1px);
+}
+
+
+/* Effet lors du clic */
+
+.paiement-enregistrement .paiement-bouton:active {
+    transform: translateY(0);
+}
+
+
+/* Navigation au clavier */
+
+.paiement-enregistrement .paiement-bouton:focus-visible {
+    outline: 2px solid #315a94;
+    outline-offset: 3px;
+}
+
+
+/* 13. Adaptation aux petits écrans */
+
+@media (max-width: 600px) {
+
+    .paiement-enregistrement {
+        padding: 16px;
+    }
+
+    .paiement-enregistrement .paiement-formulaire {
+        grid-template-columns: 1fr;
+    }
+
+    .paiement-entete h3 {
+        font-size: 17px;
+    }
+
+    .paiement-icone {
+        width: 45px;
+        height: 45px;
+    }
+
+}
+
+
+/* 14. Réduction des animations si nécessaire */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .paiement-enregistrement .paiement-bouton {
+        transition: none;
+    }
+
+    .paiement-enregistrement .paiement-bouton:hover {
+        transform: none;
+    }
+
+}
