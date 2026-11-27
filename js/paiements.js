@@ -46,7 +46,35 @@ function preparerListeEleves() {
 
 
 // ==========================================
-// 3. AFFICHAGE DES DONNÉES
+// 3. INITIALISATION DE LA DATE DU PAIEMENT
+// ==========================================
+
+function initialiserDatePaiement() {
+
+    // Récupérer la date actuelle
+    const aujourdHui = new Date();
+
+    // Récupérer l'année
+    const annee = aujourdHui.getFullYear();
+
+    // Récupérer le mois
+    const mois = String(
+        aujourdHui.getMonth() + 1
+    ).padStart(2, "0");
+
+    // Récupérer le jour
+    const jour = String(
+        aujourdHui.getDate()
+    ).padStart(2, "0");
+
+    // Afficher automatiquement la date du jour
+    $("datePaiement").value = `${annee}-${mois}-${jour}`;
+
+}
+
+
+// ==========================================
+// 4. AFFICHAGE DES DONNÉES
 // ==========================================
 
 function render() {
@@ -97,7 +125,7 @@ function render() {
 
 
 // ==========================================
-// 4. RÉINITIALISATION DU FORMULAIRE
+// 5. RÉINITIALISATION DU FORMULAIRE
 // ==========================================
 
 function reinitialiserFormulaire() {
@@ -114,6 +142,9 @@ function reinitialiserFormulaire() {
     // Réafficher "Saisir le montant"
     $("v3").value = "";
 
+    // Réinitialiser la date à la date du jour
+    initialiserDatePaiement();
+
     // Désélectionner tous les modes de paiement
     document.querySelectorAll('input[name="modePaiement"]')
         .forEach(option => {
@@ -126,7 +157,7 @@ function reinitialiserFormulaire() {
 
 
 // ==========================================
-// 5. MESSAGE DE CONFIRMATION
+// 6. MESSAGE DE CONFIRMATION
 // ==========================================
 
 // Variable permettant de gérer la durée du message
@@ -155,7 +186,7 @@ function afficherConfirmation() {
 
 
 // ==========================================
-// 6. ENREGISTREMENT D'UN PAIEMENT
+// 7. ENREGISTREMENT D'UN PAIEMENT
 // ==========================================
 
 $("f3").onsubmit = e => {
@@ -168,6 +199,9 @@ $("f3").onsubmit = e => {
 
     // Vérifier la sélection du mois
     if (!$("m3").value) return;
+
+    // Vérifier que la date est renseignée
+    if (!$("datePaiement").value) return;
 
     // Récupérer le mode de paiement sélectionné
     const modePaiement = document.querySelector(
@@ -193,6 +227,9 @@ $("f3").onsubmit = e => {
         // Montant du paiement
         v: +$("v3").value,
 
+        // Date réelle du paiement
+        date: $("datePaiement").value,
+
         // Mode de paiement sélectionné
         mode: modePaiement.value
 
@@ -215,7 +252,11 @@ $("f3").onsubmit = e => {
 
 
 // ==========================================
-// 7. AFFICHAGE INITIAL
+// 8. AFFICHAGE INITIAL
 // ==========================================
 
+// Afficher les données
 render();
+
+// Afficher automatiquement la date du jour
+initialiserDatePaiement();

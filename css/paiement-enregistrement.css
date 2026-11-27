@@ -1,5 +1,35 @@
 
 /* ==========================================
+   COULEUR DES TEXTES INDICATIFS
+   ========================================== */
+
+/* Couleur normale des valeurs sélectionnées */
+
+.paiement-enregistrement select {
+    color: #172e53;
+}
+
+/* Couleur grise des textes indicatifs */
+
+.paiement-enregistrement select:invalid {
+    color: #757575;
+    font-weight: 400;
+}
+
+/* Couleur des options disponibles */
+
+.paiement-enregistrement select option {
+    color: #172e53;
+}
+
+/* Couleur des options indicatives */
+
+.paiement-enregistrement select option[value=""] {
+    color: #757575;
+}
+
+
+/* ==========================================
    POSITIONNEMENT DU MONTANT ET DE LA DEVISE
    ========================================== */
 
@@ -40,6 +70,27 @@
     font-family: inherit;
 
     pointer-events: none;
+}
+
+
+/* ==========================================
+   DATE DU PAIEMENT
+   ========================================== */
+
+/* Apparence du champ de la date */
+
+.paiement-enregistrement input[type="date"] {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+}
+
+/* Apparence de l'icône du calendrier */
+
+.paiement-enregistrement input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
 }
 
 
