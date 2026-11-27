@@ -11,16 +11,14 @@
     <!-- Style général de l'application -->
     <link rel="stylesheet" href="../css/style.css">
 
-    <!-- Style spécifique à l'enregistrement des paiements -->
+    <!-- Style spécifique aux paiements -->
     <link rel="stylesheet" href="../css/paiement-enregistrement.css">
 </head>
 
 <body>
 
-    <!-- En-tête de l'application -->
+    <!-- En-tête et menu de navigation -->
     <div class="top" id="top"></div>
-
-    <!-- Menu de navigation -->
     <nav id="nav"></nav>
 
     <main>
@@ -28,9 +26,9 @@
 
             <h2>Paiements des frais de scolarité</h2>
 
-            <!-- ========================================= -->
-            <!-- 1. ENREGISTREMENT DES PAIEMENTS            -->
-            <!-- ========================================= -->
+            <!-- ====================================== -->
+            <!-- 1. ENREGISTREMENT DES PAIEMENTS         -->
+            <!-- ====================================== -->
 
             <section class="paiement-enregistrement">
 
@@ -62,7 +60,7 @@
 
                 </div>
 
-                <!-- Formulaire d'enregistrement -->
+                <!-- Formulaire de paiement -->
                 <form id="f3" class="paiement-formulaire">
 
                     <!-- Sélection de l'élève -->
@@ -79,7 +77,7 @@
 
                         <label for="m3">Mois du paiement *</label>
 
-                        <select id="m3">
+                        <select id="m3" required>
                             <option>Septembre</option>
                             <option>Octobre</option>
                             <option>Novembre</option>
@@ -115,6 +113,63 @@
 
                     </div>
 
+                    <!-- ====================================== -->
+                    <!-- NOUVEAU : MODES DE PAIEMENT            -->
+                    <!-- ====================================== -->
+
+                    <fieldset class="paiement-mode">
+
+                        <legend>Mode de paiement *</legend>
+
+                        <div class="paiement-options">
+
+                            <!-- Paiement en espèces -->
+                            <label class="paiement-option">
+
+                                <input
+                                    type="radio"
+                                    name="modePaiement"
+                                    value="Espèces"
+                                    checked
+                                    required
+                                >
+
+                                <span>💵 Espèces</span>
+
+                            </label>
+
+                            <!-- Paiement par chèque -->
+                            <label class="paiement-option">
+
+                                <input
+                                    type="radio"
+                                    name="modePaiement"
+                                    value="Chèque"
+                                    required
+                                >
+
+                                <span>🧾 Chèque</span>
+
+                            </label>
+
+                            <!-- Paiement par virement -->
+                            <label class="paiement-option">
+
+                                <input
+                                    type="radio"
+                                    name="modePaiement"
+                                    value="Virement bancaire"
+                                    required
+                                >
+
+                                <span>🏦 Virement bancaire</span>
+
+                            </label>
+
+                        </div>
+
+                    </fieldset>
+
                     <!-- Information sur les champs obligatoires -->
                     <p class="paiement-information">
                         * Champs obligatoires
@@ -144,9 +199,9 @@
 
             </section>
 
-            <!-- ========================================= -->
-            <!-- 2. SITUATION PAR ÉLÈVE                     -->
-            <!-- ========================================= -->
+            <!-- ====================================== -->
+            <!-- 2. SITUATION PAR ÉLÈVE                  -->
+            <!-- ====================================== -->
 
             <h3>Situation par élève</h3>
 
@@ -154,9 +209,9 @@
                 <table id="sit"></table>
             </div>
 
-            <!-- ========================================= -->
-            <!-- 3. HISTORIQUE DES PAIEMENTS                -->
-            <!-- ========================================= -->
+            <!-- ====================================== -->
+            <!-- 3. HISTORIQUE DES PAIEMENTS             -->
+            <!-- ====================================== -->
 
             <h3>Historique</h3>
 
