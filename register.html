@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inscription – École Privée</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login">
+    <h1>🏫 École Privée</h1>
+    <div class="sub">Créez votre compte pour accéder à la gestion</div>
+    <form id="rf" novalidate>
+      <label for="u">Nom d’utilisateur</label>
+      <input id="u" autocomplete="username" required minlength="3">
+      <label for="p">Mot de passe</label>
+      <input id="p" type="password" autocomplete="new-password" required minlength="6">
+      <label for="p2">Confirmer le mot de passe</label>
+      <input id="p2" type="password" autocomplete="new-password" required minlength="6">
+      <div class="err" id="err" role="alert"></div>
+      <button id="btn">Créer mon compte</button>
+    </form>
+    <div class="hint">Déjà un compte ? <a href="index.html">Se connecter</a></div>
+  </div>
+</div>
+<script src="js/auth.js"></script>
+<script>
+if (session()) location.href = "dashboard.html";
+
+document.getElementById("rf").onsubmit = function (e) {
+  e.preventDefault();
+  var err = document.getElementById("err");
+  var btn = document.getElementById("btn");
+  var r = register(
+    document.getElementById("u").value,
+    document.getElementById("p").value,
+    document.getElementById("p2").value
+  );
+  if (!r.ok) {
+    err.style.color = "";
+    err.textContent = r.msg;
+    return;
+  }
+  err.style.color = "green";
+  err.textContent = "Compte créé avec succès ! Redirection vers la connexion…";
+  btn.disabled = true;
+  setTimeout(function () { location.href = "index.html"; }, 1500);
+};
+</script>
+</body>
+</html>
