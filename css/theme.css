@@ -1,0 +1,17 @@
+/* css/theme.css - Pour toutes les pages */
+:root {
+  --bg: #ffffff;
+  --card: #ffffff;
+  --text: #111111;
+  --border: #eeeeee;
+  --input-bg: #ffffff;
+}
+body.dark {
+  --bg: #121212;
+  --card: #1e1e1e;
+  --text: #ffffff;
+  --border: #333333;
+  --input-bg: #2a2a2a;
+}
+body { background: var(--bg) !important; color: var(--text) !important; }
+input, select { background: var(--input-bg) !important; color: var(--text) !important; }
