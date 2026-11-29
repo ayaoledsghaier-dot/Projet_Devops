@@ -1,5 +1,5 @@
 layout("eleves");
-
+// ajout date 
 function render() {
   const q = $("q1").value.toLowerCase();
   $("tb1").innerHTML = rows(["Nom", "Classe", "Frais/mois", ""],
