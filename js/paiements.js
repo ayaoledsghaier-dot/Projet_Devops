@@ -1,38 +1,3 @@
- paiement/enregistrement
-// ==========================================
-// 5. RÉINITIALISATION DU FORMULAIRE
-// ==========================================
-
-function reinitialiserFormulaire() {
-
-    // Réinitialiser le formulaire
-    $("f3").reset();
-
-    // Vider la sélection de l'élève
-    $("e3").value = "";
-
-    // Vider la sélection du mois
-    $("m3").value = "";
-
-    // Vider le montant
-    $("v3").value = "";
-
-    // Vider la date du paiement
-    $("datePaiement").value = "";
-
-    // Désélectionner tous les modes de paiement
-    document.querySelectorAll('input[name="modePaiement"]')
-        .forEach(option => {
-            option.checked = false;
-        });
-
-    // Replacer le curseur sur le champ élève
-    $("e3").focus();
-}
- paiement/calcul-solde
-
-
- feature/paiement
 layout("paiements");
 
 // ==========================================
@@ -44,22 +9,35 @@ const MONTHS = ["Septembre", "Octobre", "Novembre", "Décembre", "Janvier",
 
 const r2 = n => Math.round(n * 100) / 100;
 const dt = n => r2(n) + " DT";
-const today = () => new Date().toISOString().slice(0, 10);
+const sum = list => r2(list.reduce((a, p) => a + Number(p.v), 0));
 
-const paidFor = (sid, m) =>
-  r2(db.pay.filter(p => p.sid === sid && p.m === m).reduce((a, p) => a + p.v, 0));
+// Date du jour à l'heure locale (AAAA-MM-JJ)
+function today() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") +
+    "-" + String(d.getDate()).padStart(2, "0");
+}
 
-const paidTotal = sid =>
-  r2(db.pay.filter(p => p.sid === sid).reduce((a, p) => a + p.v, 0));
+const student = id => db.st.find(s => s.id === id);
+const feeOf = s => Number(s.fee) || 0;
+const paidFor = (sid, m) => sum(db.pay.filter(p => p.sid === sid && p.m === m));
+const paidTotal = sid => sum(db.pay.filter(p => p.sid === sid));
 
-function student(id) {
-  return db.st.find(s => s.id === id);
+// Reste de l'année, calculé mois par mois
+const leftFor = s =>
+  r2(MONTHS.reduce((a, m) => a + Math.max(0, feeOf(s) - paidFor(s.id, m)), 0));
+
+function statusOf(s) {
+  if (feeOf(s) <= 0) return { label: "Frais non définis", cls: "warn" };
+  if (leftFor(s) === 0) return { label: "Soldé", cls: "ok" };
+  if (paidTotal(s.id) === 0) return { label: "Impayé", cls: "bad" };
+  return { label: "Partiel", cls: "warn" };
 }
 
 function fmtDate(d) {
   if (!d) return "—";
-  const p = d.split("-");
-  return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : esc(d);
+  const p = String(d).split("-");
+  return p.length === 3 ? esc(p[2] + "/" + p[1] + "/" + p[0]) : esc(d);
 }
 
 
@@ -69,43 +47,51 @@ function fmtDate(d) {
 
 let msgTimer;
 
-function say(text, ok) {
-  const box = $("msg3");
-  box.textContent = text;
-  box.className = "msg " + (ok ? "msg-ok" : "msg-bad");
-  clearTimeout(msgTimer);
-  if (ok) msgTimer = setTimeout(() => { box.textContent = ""; box.className = "msg"; }, 3500);
-}
-
 function clearMsg() {
+  clearTimeout(msgTimer);
   $("msg3").textContent = "";
   $("msg3").className = "msg";
 }
 
+function say(text, ok) {
+  clearMsg();
+  $("msg3").textContent = text;
+  $("msg3").className = "msg " + (ok ? "msg-ok" : "msg-bad");
+  if (ok) msgTimer = setTimeout(clearMsg, 4000);
+}
+
 
 // ==========================================
-// 3. LISTES DÉROULANTES (formulaire + filtres)
+// 3. LISTES DÉROULANTES
 // ==========================================
 
-function fillFilters() {
-  const vs = $("fs").value;
-  const vm = $("fm").value;
+const studentOptions = () =>
+  db.st.map(s => '<option value="' + esc(s.id) + '">' + esc(s.name) + "</option>").join("");
 
-  $("fs").innerHTML = '<option value="">Tous les élèves</option>' +
-    db.st.map(s => '<option value="' + s.id + '">' + esc(s.name) + "</option>").join("");
+function fillLists() {
+  const selected = $("e3").value;
+  const filterStudent = $("fs").value;
+  const filterMonth = $("fm").value;
+
+  $("e3").innerHTML = '<option value="" disabled selected>' +
+    (db.st.length ? "Sélectionner un élève" : "Ajoutez d’abord un élève") +
+    "</option>" + studentOptions();
+  if (student(selected)) $("e3").value = selected;
+
+  $("fs").innerHTML = '<option value="">Tous les élèves</option>' + studentOptions();
+  if (student(filterStudent)) $("fs").value = filterStudent;
 
   $("fm").innerHTML = '<option value="">Tous les mois</option>' +
     MONTHS.map(m => "<option>" + m + "</option>").join("");
-
-  if (vs && student(vs)) $("fs").value = vs;
-  if (vm) $("fm").value = vm;
+  $("fm").value = filterMonth;
 }
 
-// Pré-remplit le montant avec le reste à payer du mois choisi
+// Propose le reste à payer du mois choisi (modifiable : paiement partiel autorisé)
 function suggestAmount() {
   const s = student($("e3").value);
-  if (!s) { $("v3").value = ""; return; }
-  const left = r2(s.fee - paidFor(s.id, $("m3").value));
+  const m = $("m3").value;
+  if (!s || !m) { $("v3").value = ""; return; }
+  const left = r2(feeOf(s) - paidFor(s.id, m));
   $("v3").value = left > 0 ? left : "";
 }
 
@@ -115,12 +101,11 @@ function suggestAmount() {
 // ==========================================
 
 function renderStats() {
-  const collected = r2(db.pay.reduce((a, p) => a + p.v, 0));
-  const expected = r2(db.st.reduce((a, s) => a + s.fee * MONTHS.length, 0));
-  const left = Math.max(0, r2(expected - collected));
-  const rate = expected > 0 ? Math.min(100, Math.round(collected / expected * 100)) : 0;
+  const expected = r2(db.st.reduce((a, s) => a + feeOf(s) * MONTHS.length, 0));
+  const left = r2(db.st.reduce((a, s) => a + leftFor(s), 0));
+  const rate = expected > 0 ? Math.floor((expected - left) / expected * 100) : 0;
 
-  $("ps1").textContent = dt(collected);
+  $("ps1").textContent = dt(sum(db.pay));
   $("ps2").textContent = dt(expected);
   $("ps3").textContent = dt(left);
   $("ps4").textContent = rate + " %";
@@ -136,8 +121,8 @@ function monthCell(s, m) {
   let cls = "m-no";
   let tip = "Non payé";
 
-  if (s.fee > 0 && paid >= s.fee) { cls = "m-ok"; tip = "Payé"; }
-  else if (paid > 0) { cls = "m-part"; tip = "Partiel : " + dt(paid) + " / " + dt(s.fee); }
+  if (feeOf(s) > 0 && paid >= feeOf(s)) { cls = "m-ok"; tip = "Payé"; }
+  else if (paid > 0) { cls = "m-part"; tip = "Partiel : " + dt(paid) + " / " + dt(feeOf(s)); }
 
   return '<span class="mc ' + cls + '" title="' + esc(m + " – " + tip) + '">' +
     esc(m.slice(0, 1)) + "</span>";
@@ -147,19 +132,12 @@ function renderSituation() {
   $("sit").innerHTML = rows(
     ["Élève", "Classe", "Frais/mois", "Payé", "Reste", "Mois", "Statut"],
     db.st.map(s => {
-      const annual = r2(s.fee * MONTHS.length);
-      const paid = paidTotal(s.id);
-      const left = Math.max(0, r2(annual - paid));
-
-      let label = "Partiel";
-      let cls = "warn";
-      if (paid === 0) { label = "Impayé"; cls = "bad"; }
-      else if (annual > 0 && paid >= annual) { label = "Soldé"; cls = "ok"; }
-
-      return "<tr><td>" + esc(s.name) + "</td><td>" + esc(s.cls) + "</td><td>" + dt(s.fee) +
-        "</td><td>" + dt(paid) + "</td><td>" + dt(left) +
+      const st = statusOf(s);
+      return "<tr><td>" + esc(s.name) + "</td><td>" + esc(s.cls || "—") +
+        "</td><td>" + dt(feeOf(s)) + "</td><td>" + dt(paidTotal(s.id)) +
+        "</td><td>" + dt(leftFor(s)) +
         '</td><td><span class="mgrid">' + MONTHS.map(m => monthCell(s, m)).join("") +
-        '</span></td><td class="' + cls + '">' + label + "</td></tr>";
+        '</span></td><td class="' + st.cls + '">' + st.label + "</td></tr>";
     }),
     "Aucun élève. Ajoutez d’abord des élèves.");
 }
@@ -175,82 +153,128 @@ function filteredPayments() {
 
   return db.pay
     .filter(p => (!fs || p.sid === fs) && (!fm || p.m === fm))
-    .slice()
     .sort((a, b) => (b.d || "").localeCompare(a.d || ""));
 }
 
 function renderHistory() {
   $("tb3").innerHTML = rows(
-    ["Élève", "Mois", "Montant", "Date", "Mode", ""],
+    ["Élève", "Mois", "Montant", "Date", "Mode", "Actions"],
     filteredPayments().map(p =>
-      "<tr><td>" + nm(p.sid) + "</td><td>" + esc(p.m) + "</td><td>" + dt(p.v) +
+      "<tr><td>" + nm(p.sid) + "</td><td>" + esc(p.m) + "</td><td>" + dt(Number(p.v)) +
       "</td><td>" + fmtDate(p.d) + "</td><td>" + esc(p.mode || "—") +
-      '</td><td><button class="icon-btn" data-act="receipt" data-id="' + esc(p.id) +
+      '</td><td><button type="button" class="icon-btn" data-act="receipt" data-id="' + esc(p.id) +
       '" title="Imprimer le reçu" aria-label="Imprimer le reçu">🧾</button>' +
-      '<button class="del" data-act="delete" data-id="' + esc(p.id) +
+      '<button type="button" class="del" data-act="delete" data-id="' + esc(p.id) +
       '" title="Supprimer" aria-label="Supprimer le paiement">🗑</button></td></tr>'),
     "Aucun paiement.");
 }
 
 
 // ==========================================
-// 7. RENDU GLOBAL
+// 7. SOLDES RESTANTS, ALERTES ET RAPPELS
 // ==========================================
 
-// Appelée aussi par rm() de data.js (suppression d'un élève ailleurs)
-function render() {
-  fillStudents("e3");
-  fillFilters();
-  renderStats();
-  renderSituation();
-  renderHistory();
+function renderBalances() {
+  const list = db.st.filter(s => leftFor(s) > 0);
+
+  $("impayes").innerHTML = rows(
+    ["Élève", "Total annuel", "Payé", "Reste", "Statut", "Action"],
+    list.map(s => {
+      const st = statusOf(s);
+      return "<tr><td>" + esc(s.name) + "</td><td>" + dt(feeOf(s) * MONTHS.length) +
+        "</td><td>" + dt(paidTotal(s.id)) + "</td><td>" + dt(leftFor(s)) +
+        '</td><td class="' + st.cls + '">' + st.label +
+        '</td><td><button type="button" data-rappel="' + esc(s.id) + '">Rappel</button></td></tr>';
+    }),
+    "Aucun solde restant.");
+
+  $("alertes").innerHTML = list.length
+    ? list.map(s =>
+      '<div class="box"><strong>⚠️ ' + esc(s.name) + "</strong><p>Reste à payer : " +
+      dt(leftFor(s)) + "</p><span>Statut : " + statusOf(s).label + "</span></div>").join("")
+    : "<p>✓ Aucun solde restant.</p>";
+}
+
+// Ouvre WhatsApp avec un message préparé (le contact est choisi dans WhatsApp)
+function rappel(id) {
+  const s = student(id);
+  if (!s) return;
+
+  const message = "Bonjour, nous vous rappelons que les frais de scolarité de " + s.name +
+    " présentent un solde restant de " + dt(leftFor(s)) +
+    " pour l'année scolaire. Cordialement, l'Administration.";
+
+  window.open("https://wa.me/?text=" + encodeURIComponent(message), "_blank");
 }
 
 
 // ==========================================
-// 8. AJOUT D'UN PAIEMENT
+// 8. RENDU GLOBAL
 // ==========================================
+
+// Appelée aussi par rm() de data.js
+function render() {
+  fillLists();
+  renderStats();
+  renderSituation();
+  renderHistory();
+  renderBalances();
+}
+
+
+// ==========================================
+// 9. AJOUT D'UN PAIEMENT
+// ==========================================
+
+function resetForm() {
+  $("f3").reset();
+  $("e3").value = "";
+  $("m3").value = "";
+  $("datePaiement").value = today();
+}
 
 $("f3").onsubmit = e => {
   e.preventDefault();
 
-  const sid = $("e3").value;
+  const s = student($("e3").value);
   const m = $("m3").value;
-  const v = r2(+$("v3").value);
-  const d = $("d3").value || today();
-  const mode = $("md3").value;
-  const s = student(sid);
+  const v = r2(Number($("v3").value));
+  const d = $("datePaiement").value;
+  const mode = document.querySelector('input[name="modePaiement"]:checked');
 
-  if (!s) { say("Ajoutez d’abord un élève dans la page Élèves.", false); return; }
-  if (!(v > 0)) { say("Veuillez saisir un montant supérieur à 0.", false); $("v3").focus(); return; }
-  if (!MONTHS.includes(m)) { say("Mois invalide.", false); return; }
+  if (!s) { say("Veuillez sélectionner un élève.", false); return; }
+  if (!MONTHS.includes(m)) { say("Veuillez sélectionner un mois.", false); return; }
+  if (!Number.isFinite(v) || v <= 0) { say("Veuillez saisir un montant supérieur à 0.", false); return; }
+  if (!d) { say("Veuillez saisir la date du paiement.", false); return; }
+  if (!mode) { say("Veuillez choisir un mode de paiement.", false); return; }
+  if (feeOf(s) <= 0) { say("Les frais mensuels de cet élève ne sont pas définis.", false); return; }
 
-  const left = r2(s.fee - paidFor(sid, m));
+  const left = r2(feeOf(s) - paidFor(s.id, m));
 
-  if (s.fee > 0 && left <= 0) {
+  if (left <= 0) {
     say("Le mois de " + m + " est déjà entièrement payé pour cet élève.", false);
     return;
   }
-  if (s.fee > 0 && v > left) {
+  if (v > left) {
     say("Montant trop élevé : il reste seulement " + dt(left) + " à payer pour " + m + ".", false);
-    $("v3").focus();
     return;
   }
 
-  db.pay.push({ id: uid(), sid: sid, m: m, v: v, d: d, mode: mode });
+  db.pay.push({ id: uid(), sid: s.id, m: m, v: v, d: d, mode: mode.value });
   save();
+  resetForm();
   render();
-  suggestAmount();
   say("Paiement de " + dt(v) + " enregistré pour " + s.name + " (" + m + ").", true);
 };
 
+$("btnReinitialiser").onclick = () => { resetForm(); clearMsg(); $("e3").focus(); };
 $("e3").onchange = () => { clearMsg(); suggestAmount(); };
 $("m3").onchange = () => { clearMsg(); suggestAmount(); };
 $("v3").oninput = clearMsg;
 
 
 // ==========================================
-// 9. SUPPRESSION ET REÇU (délégation d'événements)
+// 10. SUPPRESSION, REÇU ET RAPPEL
 // ==========================================
 
 $("tb3").addEventListener("click", e => {
@@ -260,24 +284,27 @@ $("tb3").addEventListener("click", e => {
   const p = db.pay.find(x => x.id === btn.dataset.id);
   if (!p) return;
 
-  if (btn.dataset.act === "delete") {
-    const s = student(p.sid);
-    const ok = confirm("Supprimer le paiement de " + dt(p.v) + " (" + p.m + ") de " +
-      (s ? s.name : "cet élève") + " ?");
-    if (!ok) return;
-    db.pay = db.pay.filter(x => x.id !== p.id);
-    save();
-    render();
-    suggestAmount();
-    say("Paiement supprimé.", true);
-  }
+  if (btn.dataset.act === "receipt") { printReceipt(p); return; }
 
-  if (btn.dataset.act === "receipt") printReceipt(p);
+  const s = student(p.sid);
+  if (!confirm("Supprimer le paiement de " + dt(Number(p.v)) + " (" + p.m + ") de " +
+    (s ? s.name : "cet élève") + " ?")) return;
+
+  db.pay = db.pay.filter(x => x.id !== p.id);
+  save();
+  render();
+  suggestAmount();
+  say("Paiement supprimé.", true);
+});
+
+$("impayes").addEventListener("click", e => {
+  const btn = e.target.closest("[data-rappel]");
+  if (btn) rappel(btn.dataset.rappel);
 });
 
 
 // ==========================================
-// 10. REÇU IMPRIMABLE
+// 11. REÇU IMPRIMABLE
 // ==========================================
 
 function printReceipt(p) {
@@ -287,7 +314,8 @@ function printReceipt(p) {
   const w = window.open("", "_blank", "width=520,height=680");
   if (!w) { say("Le navigateur a bloqué la fenêtre du reçu. Autorisez les pop-ups.", false); return; }
 
-  const num = "R-" + String(p.id).slice(-6).toUpperCase();
+  const num = esc("R-" + String(p.id).slice(-6).toUpperCase());
+  const line = (label, value) => "<tr><td>" + label + "</td><td>" + value + "</td></tr>";
 
   w.document.write(
     '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Reçu ' + num + "</title>" +
@@ -299,17 +327,15 @@ function printReceipt(p) {
     "td{padding:8px 0;border-bottom:1px solid #e1e4ee}td:last-child{text-align:right;font-weight:600}" +
     ".t{margin-top:16px;text-align:center;font-size:22px;font-weight:700;color:#172e53}" +
     ".sig{margin-top:36px;font-size:12px;color:#667085;text-align:right}" +
-    "@media print{body{padding:0}}</style></head><body><div class=\"r\">" +
-    "<h1>🏫 École Privée</h1><div class=\"s\">Reçu de paiement n° " + num + "</div>" +
-    "<table>" +
-    "<tr><td>Élève</td><td>" + esc(s.name) + "</td></tr>" +
-    "<tr><td>Classe</td><td>" + esc(s.cls) + "</td></tr>" +
-    "<tr><td>Mois</td><td>" + esc(p.m) + "</td></tr>" +
-    "<tr><td>Date</td><td>" + fmtDate(p.d) + "</td></tr>" +
-    "<tr><td>Mode</td><td>" + esc(p.mode || "—") + "</td></tr>" +
-    "<tr><td>Frais mensuels</td><td>" + dt(s.fee) + "</td></tr>" +
-    "</table>" +
-    '<div class="t">' + dt(p.v) + "</div>" +
+    '@media print{body{padding:0}}</style></head><body><div class="r">' +
+    '<h1>🏫 École Privée</h1><div class="s">Reçu de paiement n° ' + num + "</div><table>" +
+    line("Élève", esc(s.name)) +
+    line("Classe", esc(s.cls || "—")) +
+    line("Mois", esc(p.m)) +
+    line("Date", fmtDate(p.d)) +
+    line("Mode", esc(p.mode || "—")) +
+    line("Frais mensuels", dt(feeOf(s))) +
+    '</table><div class="t">' + dt(Number(p.v)) + "</div>" +
     '<div class="sig">Signature et cachet</div></div>' +
     "<script>window.onload=function(){window.print();}<\/script></body></html>"
   );
@@ -318,12 +344,12 @@ function printReceipt(p) {
 
 
 // ==========================================
-// 11. EXPORT CSV (compatible Excel)
+// 12. EXPORT CSV (compatible Excel)
 // ==========================================
 
 function csvCell(v) {
   let t = String(v == null ? "" : v);
-  if (/^[=+\-@]/.test(t)) t = "'" + t;   // évite l'injection de formules
+  if (/^[=+\-@]/.test(t)) t = "'" + t; // évite l'injection de formules
   return '"' + t.replace(/"/g, '""') + '"';
 }
 
@@ -331,16 +357,14 @@ $("exp").onclick = () => {
   const list = filteredPayments();
   if (!list.length) { say("Aucun paiement à exporter.", false); return; }
 
-  const lines = [["Élève", "Classe", "Mois", "Montant (DT)", "Date", "Mode"].map(csvCell).join(";")];
-
+  const lines = [["Élève", "Classe", "Mois", "Montant (DT)", "Date", "Mode"]];
   list.forEach(p => {
     const s = student(p.sid);
-    lines.push([s ? s.name : "?", s ? s.cls : "", p.m, p.v, p.d || "", p.mode || ""]
-      .map(csvCell).join(";"));
+    lines.push([s ? s.name : "?", s ? s.cls : "", p.m, p.v, p.d, p.mode]);
   });
 
-  const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
+  const csv = lines.map(l => l.map(csvCell).join(";")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a");
   a.href = url;
   a.download = "paiements_" + today() + ".csv";
@@ -349,214 +373,14 @@ $("exp").onclick = () => {
   a.remove();
   URL.revokeObjectURL(url);
 };
-paiement/calcul-solde
-layout("paiements");
-
-function render() {
-  fillStudents("e3");
-  
-  // --- NOUVEAU : Calcul du Solde ---
-  $("sit").innerHTML = rows(["Élève", "Frais/mois", "Total payé", "Mois payés", "Total Année", "Solde"],
-    db.st.map(s => {
-      const p = db.pay.filter(x => x.sid === s.id);
-      const totalPaye = p.reduce((a, x) => a + x.v, 0);
-      const totalAnnee = s.fee * 10; // 10 mois : Septembre à Juin
-      const solde = totalAnnee - totalPaye;
-      
-      // Couleur : vert si tout payé, rouge si il reste à payer
-      const soldeStyle = solde === 0 
-        ? "style='color:green; font-weight:bold'" 
-        : "style='color:red; font-weight:bold'";
-
-      return "<tr><td>" + esc(s.name) + "</td><td>" + s.fee + " DT</td><td>" + totalPaye + " DT</td><td>" + p.length + "</td><td>" + totalAnnee + " DT</td><td " + soldeStyle + ">" + solde + " DT</td></tr>";
-    }), "Aucun élève.");
-
-  $("tb3").innerHTML = rows(["Élève", "Mois", "Montant", ""],
-    db.pay.map(p => "<tr><td>" + nm(p.sid) + "</td><td>" + p.m + "</td><td>" + p.v + " DT</td>" + delBtn("pay", p.id) + "</tr>"),
-    "Aucun paiement.");
-}
-
-$("f3").onsubmit = e => {
-  e.preventDefault();
-  if (!$("e3").value) return;
-  db.pay.push({ id: uid(), sid: $("e3").value, m: $("m3").value, v: +$("v3").value });
-  $("v3").value = ""; save(); render();
-};
-
-
-alert
-layout("paiements");
-
-function render() {
-  fillStudents("e3");
-
-  // SITUATION PAR ELEVE
-  $("sit").innerHTML = rows(
-    ["Élève", "Frais/mois", "Total payé", "Mois payés"],
-    db.st.map(s => {
-      const p = db.pay.filter(x => x.sid === s.id);
-      return "<tr><td>" + esc(s.name) +
-        "</td><td>" + s.fee + " DT</td><td>" +
-        p.reduce((a, x) => a + Number(x.v), 0) +
-        " DT</td><td>" + p.length + "</td></tr>";
-    }),
-    "Aucun élève."
-  );
-
-  // HISTORIQUE
-  $("tb3").innerHTML = rows(
-    ["Élève", "Mois", "Montant", ""],
-    db.pay.map(p =>
-      "<tr><td>" + nm(p.sid) +
-      "</td><td>" + esc(p.m) +
-      "</td><td>" + p.v +
-      " DT</td>" + delBtn("pay", p.id) + "</tr>"
-    ),
-    "Aucun paiement."
-  );
-
-  // SUIVI DES IMPAYES
-  let impayes = [];
-  let alertes = [];
-
-  db.st.forEach(s => {
-    const paiements = db.pay.filter(p => p.sid === s.id);
-
-    const totalPaye = paiements.reduce(
-      (a, p) => a + Number(p.v), 0
-    );
-
-    // 10 mois de scolarité
-    const totalAnnuel = Number(s.fee) * 10;
-
-    const reste = Math.max(0, totalAnnuel - totalPaye);
-
-    let statut = "Payé";
-    let couleur = "green";
-
-    if (reste > 0 && totalPaye > 0) {
-      statut = "Partiel";
-      couleur = "orange";
-    }
-
-    if (totalPaye === 0 && reste > 0) {
-      statut = "Impayé";
-      couleur = "red";
-    }
-
-    if (reste > 0) {
-      impayes.push(
-        "<tr><td>" + esc(s.name) +
-        "</td><td>" + totalAnnuel + " DT</td>" +
-        "<td>" + totalPaye + " DT</td>" +
-        "<td>" + reste + " DT</td>" +
-        "<td style='color:" + couleur +
-        ";font-weight:bold'>" + statut +
-        "</td><td><button type='button' onclick='rappel(\"" +
-        String(s.id).replace(/\\/g, "\\\\").replace(/"/g, '\\"') +
-        "\")'>Rappel</button></td></tr>"
-      );
-
-      alertes.push(
-        "<div class='box' style='border-left:4px solid red;margin:10px 0'>" +
-        "<strong>⚠️ " + esc(s.name) +
-        "</strong><p>Reste à payer : " +
-        reste + " DT</p>" +
-        "<span>Statut : " + statut + "</span></div>"
-      );
-    }
-  });
-
-  $("impayes").innerHTML = rows(
-    ["Élève", "Total annuel", "Payé", "Reste", "Statut", "Action"],
-    impayes,
-    "Aucun impayé. Tous les élèves sont à jour."
-  );
-
-  $("alertes").innerHTML = alertes.length
-    ? alertes.join("")
-    : "<p style='color:green'>✓ Aucun retard de paiement.</p>";
-}
-
-// RAPPEL AUX PARENTS
-function rappel(id) {
-  const s = db.st.find(x => String(x.id) === String(id));
-
-  if (!s) return;
-
-  const paye = db.pay
-    .filter(p => p.sid === s.id)
-    .reduce((a, p) => a + Number(p.v), 0);
-
-  const reste = Math.max(0, Number(s.fee) * 10 - paye);
-
-  const message =
-    "Bonjour, nous vous rappelons que les frais de scolarité de " +
-    s.name + " présentent un solde restant de " +
-    reste + " DT. Merci de régulariser votre situation. Cordialement, Administration.";
-
-  // Ouvrir WhatsApp avec le message préparé
-  window.open(
-    "https://wa.me/?text=" + encodeURIComponent(message),
-    "_blank"
-  );
-}
-
-$("f3").onsubmit = e => {
-  e.preventDefault();
-
-  if (!$("e3").value) return;
-
-  const sid = $("e3").value;
-  const mois = $("m3").value;
-
-  // Eviter deux paiements pour le même mois
-  const existe = db.pay.some(
-    p => String(p.sid) === String(sid) && p.m === mois
-  );
-
-  if (existe) {
-    alert("Un paiement existe déjà pour cet élève et ce mois.");
-    return;
-  }
-
-  const montant = Number($("v3").value);
-
-  if (montant <= 0) {
-    alert("Montant invalide.");
-    return;
-  }
-
-  db.pay.push({
-    id: uid(),
-    sid: sid,
-    m: mois,
-    v: montant
-  });
-
-  $("v3").value = "";
-
-  save();
-  render();
-
-  alert("Paiement enregistré avec succès !");
-};
-
 
 
 // ==========================================
-// 12. FILTRES ET DÉMARRAGE
+// 13. FILTRES ET DÉMARRAGE
 // ==========================================
 
 $("fs").onchange = renderHistory;
 $("fm").onchange = renderHistory;
 
-$("d3").value = today();
- paiement/calcul-solde
-feature/paiement
-
- feature/paiement
- feature/paiement
 render();
-suggestAmount();
-feature/paiement
+resetForm();
