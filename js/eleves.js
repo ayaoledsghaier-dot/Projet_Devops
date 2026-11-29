@@ -1,9 +1,12 @@
 
 layout("eleves");
+ eleve/ajouter-date
+// ajout date 
 
 const formModal = $("formModal");
 const detailModal = $("detailModal");
 
+ eleve/ajouter-eleve
 function render() {
   const q = $("q1").value.toLowerCase();
   const cls = $("filterClass").value;
