@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -134,6 +133,34 @@
           Se connecter →
         </button>
 
+        <!-- Bouton de réinitialisation avec icône -->
+        <button
+          type="button"
+          id="resetForm"
+          class="reset-button"
+        >
+
+          <svg width="18"
+               height="18"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               aria-hidden="true">
+
+            <path d="M3 12a9 9 0 1 1 9 9
+                     9 9 0 0 1-6.74-3.04L3 15"/>
+
+            <path d="M3 21v-6h6"/>
+
+          </svg>
+
+          Réinitialiser
+
+        </button>
+
       </form>
 
       <!-- Informations du compte démo -->
@@ -162,7 +189,7 @@
   <script>
 
     // ==========================================
-    // 1. VÉRIFICATION DE LA SESSION
+    // 1. VERIFICATION DE LA SESSION
     // ==========================================
 
     if (session()) {
@@ -171,11 +198,13 @@
 
 
     // ==========================================
-    // 2. RÉCUPÉRATION DES CHAMPS
+    // 2. RECUPERATION DES CHAMPS
     // ==========================================
 
     const usernameField = document.getElementById("u");
+
     const passwordField = document.getElementById("p");
+
     const errorMessage = document.getElementById("err");
 
 
@@ -211,9 +240,11 @@
       errorMessage.classList.remove("show-error");
 
       usernameField.classList.remove("input-error");
+
       passwordField.classList.remove("input-error");
 
       usernameField.removeAttribute("aria-invalid");
+
       passwordField.removeAttribute("aria-invalid");
 
     }
@@ -233,6 +264,7 @@
       e.preventDefault();
 
       const username = usernameField.value.trim();
+
       const password = passwordField.value;
 
       clearError();
@@ -333,6 +365,46 @@
         "aria-pressed",
         String(isHidden)
       );
+
+    });
+
+
+    // ==========================================
+    // 7. REINITIALISATION DU FORMULAIRE
+    // ==========================================
+
+    const resetForm = document.getElementById("resetForm");
+
+    resetForm.addEventListener("click", function () {
+
+      // Vider les champs
+      usernameField.value = "";
+
+      passwordField.value = "";
+
+      // Supprimer les messages d'erreur
+      // et les bordures rouges
+      clearError();
+
+      // Masquer de nouveau le mot de passe
+      passwordInput.type = "password";
+
+      // Réinitialiser l'icône du mot de passe
+      eyeSlash.style.display = "none";
+
+      // Réinitialiser les attributs d'accessibilité
+      togglePassword.setAttribute(
+        "aria-label",
+        "Afficher le mot de passe"
+      );
+
+      togglePassword.setAttribute(
+        "aria-pressed",
+        "false"
+      );
+
+      // Replacer le curseur sur l'identifiant
+      usernameField.focus();
 
     });
 

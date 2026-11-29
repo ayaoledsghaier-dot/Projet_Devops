@@ -1,52 +1,109 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inscription – École Privée</title>
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-<div class="login-wrap">
-  <div class="login">
-    <h1>🏫 École Privée</h1>
-    <div class="sub">Créez votre compte pour accéder à la gestion</div>
-    <form id="rf" novalidate>
-      <label for="u">Nom d’utilisateur</label>
-      <input id="u" autocomplete="username" required minlength="3">
-      <label for="p">Mot de passe</label>
-      <input id="p" type="password" autocomplete="new-password" required minlength="6">
-      <label for="p2">Confirmer le mot de passe</label>
-      <input id="p2" type="password" autocomplete="new-password" required minlength="6">
-      <div class="err" id="err" role="alert"></div>
-      <button id="btn">Créer mon compte</button>
-    </form>
-    <div class="hint">Déjà un compte ? <a href="index.html">Se connecter</a></div>
-  </div>
-</div>
-<script src="js/auth.js"></script>
-<script>
-if (session()) location.href = "dashboard.html";
 
-document.getElementById("rf").onsubmit = function (e) {
-  e.preventDefault();
-  var err = document.getElementById("err");
-  var btn = document.getElementById("btn");
-  var r = register(
-    document.getElementById("u").value,
-    document.getElementById("p").value,
-    document.getElementById("p2").value
-  );
-  if (!r.ok) {
-    err.style.color = "";
-    err.textContent = r.msg;
-    return;
-  }
-  err.style.color = "green";
-  err.textContent = "Compte créé avec succès ! Redirection vers la connexion…";
-  btn.disabled = true;
-  setTimeout(function () { location.href = "index.html"; }, 1500);
-};
-</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EduGest | Inscription</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <div class="login-wrap">
+    <div class="login">
+
+      <!-- Logo -->
+      <div class="login-logo">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 10L12 5L2 10L12 15L22 10Z"/>
+          <path d="M6 12V17C9 20 15 20 18 17V12"/>
+          <path d="M22 10V16"/>
+        </svg>
+      </div>
+
+      <h1>EduGest</h1>
+      <div class="login-brand">Plateforme de gestion scolaire</div>
+      <div class="login-separator"></div>
+
+      <h2>Créer un compte</h2>
+      <div class="login-description">
+        Renseignez vos informations pour accéder à la gestion.
+      </div>
+
+      <form id="rf" novalidate>
+
+        <!-- Nom d'utilisateur -->
+        <label for="u">Nom d’utilisateur</label>
+        <input id="u" type="text" placeholder="Choisissez un identifiant"
+               autocomplete="username" aria-describedby="err" required>
+        <small class="field-help" id="uHelp">
+          3 caractères minimum : lettres, chiffres, point, tiret, underscore.
+        </small>
+
+        <!-- Mot de passe -->
+        <label for="p">Mot de passe</label>
+        <div class="password-wrapper">
+          <input id="p" type="password" placeholder="Minimum 6 caractères"
+                 autocomplete="new-password" aria-describedby="err" required>
+          <button type="button" class="toggle-password" data-target="p"
+                  aria-label="Afficher le mot de passe" aria-pressed="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12S5.5 5 12 5s10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+              <line class="eye-slash" x1="3" y1="3" x2="21" y2="21" style="display:none"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Jauge de force -->
+        <div class="strength" id="strength" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <small class="field-help" id="strengthLabel">Force du mot de passe</small>
+
+        <!-- Confirmation -->
+        <label for="p2">Confirmer le mot de passe</label>
+        <div class="password-wrapper">
+          <input id="p2" type="password" placeholder="Retapez le mot de passe"
+                 autocomplete="new-password" aria-describedby="err" required>
+          <button type="button" class="toggle-password" data-target="p2"
+                  aria-label="Afficher le mot de passe" aria-pressed="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12S5.5 5 12 5s10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+              <line class="eye-slash" x1="3" y1="3" x2="21" y2="21" style="display:none"/>
+            </svg>
+          </button>
+        </div>
+        <small class="field-help" id="matchHelp"></small>
+
+        <!-- Message d'erreur / succès -->
+        <div class="err" id="err" role="alert" aria-live="polite"></div>
+
+        <button type="submit" id="btn">Créer mon compte →</button>
+
+      </form>
+
+      <div class="hint">
+        Déjà un compte ? <a href="index.html">Se connecter</a>
+      </div>
+
+      <div class="login-footer">
+        © 2026 EduGest — Gestion scolaire
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/register.js"></script>
+
 </body>
 </html>
