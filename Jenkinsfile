@@ -8,6 +8,7 @@ pipeline {
     environment {
         IMAGE = 'ayasghier/ecole-privee'
         TAG = "build-${BUILD_NUMBER}"
+        DOCKER = '"C:\\Users\\ASUS LAPTOP\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"'
     }
 
     stages {
@@ -15,14 +16,14 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
-                echo 'GitHub project downloaded'
+                echo '【entity-GitHub¦canonical_name=GitHub】 project downloaded'
             }
         }
 
         stage('Setup') {
             steps {
                 bat '''
-                    docker --version
+                    %DOCKER% --version
                     git --version
                     if not exist index.html exit /b 1
                     if not exist artifacts mkdir artifacts
@@ -32,18 +33,18 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                bat 'docker build -t %IMAGE%:%TAG% .'
+                bat '%DOCKER% build -t %IMAGE%:%TAG% .'
             }
         }
 
         stage('Smoke Test') {
             steps {
                 bat '''
-                    docker rm -f monapp_test 2>nul
+                    %DOCKER% rm -f monapp_test 2>nul || exit /b 0
 
-                    docker run -d --name monapp_test -p 8085:80 %IMAGE%:%TAG%
+                    %DOCKER% run -d --name monapp_test -p 8085:80 %IMAGE%:%TAG%
 
-                    powershell -NoProfile -Command "Start-Sleep -Seconds 5; try { $r=Invoke-WebRequest 'http://localhost:8081' -UseBasicParsing; if ($r.StatusCode -eq 200) { 'PASSED' | Out-File artifacts/smoke-result.txt } else { throw 'HTTP error' } } catch { 'FAILED' | Out-File artifacts/smoke-result.txt; exit 1 }"
+                    powershell -NoProfile -Command "Start-Sleep -Seconds 5; try { $r=Invoke-WebRequest 'http://localhost:8085' -UseBasicParsing; if ($r.StatusCode -eq 200) { 'PASSED' | Out-File artifacts/smoke-result.txt } else { throw 'HTTP error' } } catch { 'FAILED' | Out-File artifacts/smoke-result.txt; exit 1 }"
                 '''
             }
         }
@@ -53,19 +54,19 @@ pipeline {
                 withCredentials([
                     usernamePassword(
                         credentialsId: 'dockerhub-creds',
-                        usernameVariable: 'ayasghier',
-                        passwordVariable: 'dckr_pat_dWyp5PZAnDGFPNU-WbswC5z5iHA'
+                        usernameVariable: 'DOCKERHUB_USER',
+                        passwordVariable: 'DOCKERHUB_PASS'
                     )
                 ]) {
                     bat '''
-                        echo %DOCKERHUB_PASS% | docker login -u %DOCKERHUB_USER% --password-stdin
+                        echo %DOCKERHUB_PASS% | %DOCKER% login -u %DOCKERHUB_USER% --password-stdin
 
-                        docker tag %IMAGE%:%TAG% %IMAGE%:latest
+                        %DOCKER% tag %IMAGE%:%TAG% %IMAGE%:latest
 
-                        docker push %IMAGE%:%TAG%
-                        docker push %IMAGE%:latest
+                        %DOCKER% push %IMAGE%:%TAG%
+                        %DOCKER% push %IMAGE%:latest
 
-                        docker logout
+                        %DOCKER% logout
                     '''
                 }
             }
@@ -86,14 +87,14 @@ pipeline {
 
         stage('Cleanup') {
             steps {
-                bat 'docker rm -f monapp_test 2>nul'
+                bat '%DOCKER% rm -f monapp_test 2>nul || exit /b 0'
             }
         }
     }
 
     post {
         always {
-            bat 'docker rm -f monapp_test 2>nul'
+            bat '%DOCKER% rm -f monapp_test 2>nul || exit /b 0'
             archiveArtifacts artifacts: 'artifacts/**',
                 allowEmptyArchive: true
         }
