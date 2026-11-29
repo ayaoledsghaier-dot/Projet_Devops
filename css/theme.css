@@ -1,0 +1,484 @@
+/* ==========================================
+   THEME EDUGEST - SaaS dark + glassmorphism
+   (chargé APRÈS style.css, le surcharge)
+   ========================================== */
+
+:root,
+:root {
+  --bg: #0b1020;
+  --card: rgba(255, 255, 255, 0.045);
+  --tx: #e8ecf8;
+  --mut: #8b93ad;
+  --pri: #7c8cff;
+  --bd: rgba(255, 255, 255, 0.10);
+  --ok: #34d399;
+  --bad: #f87171;
+  --warn: #fbbf24;
+  --grad: linear-gradient(135deg, #6366f1, #8b5cf6 55%, #ec4899);
+  --glow: 0 10px 30px rgba(99, 102, 241, 0.35);
+  --radius: 16px;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1020;
+    --card: rgba(255, 255, 255, 0.045);
+    --tx: #e8ecf8;
+    --mut: #8b93ad;
+    --pri: #7c8cff;
+    --bd: rgba(255, 255, 255, 0.10);
+    --ok: #34d399;
+    --bad: #f87171;
+    --warn: #fbbf24;
+  }
+}
+
+
+/* ---------- Fond ---------- */
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 500px at 10% -10%, rgba(99, 102, 241, 0.28), transparent 60%),
+    radial-gradient(800px 500px at 100% 0%, rgba(236, 72, 153, 0.18), transparent 60%),
+    radial-gradient(700px 500px at 50% 110%, rgba(56, 189, 248, 0.14), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+
+/* ---------- En-tête ---------- */
+
+.top {
+  max-width: 1080px;
+  padding: 22px 20px 6px;
+}
+
+.top h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.user span {
+  padding: 6px 12px;
+  border: 1px solid var(--bd);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--mut);
+  font-size: .82rem;
+}
+
+.out {
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  border-color: var(--bd);
+  color: var(--tx);
+  transition: .2s;
+}
+
+.out:hover {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+
+/* ---------- Navigation ---------- */
+
+nav {
+  max-width: 1080px;
+  margin-top: 16px;
+  padding: 6px 20px;
+  gap: 8px;
+}
+
+nav a {
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--bd);
+  border-radius: 999px;
+  color: var(--mut);
+  font-weight: 500;
+  transition: .2s;
+}
+
+nav a:hover {
+  color: var(--tx);
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+nav a.on {
+  background: var(--grad);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: var(--glow);
+}
+
+
+/* ---------- Contenu ---------- */
+
+main {
+  max-width: 1080px;
+  padding: 0 20px;
+  margin-top: 18px;
+}
+
+.box,
+.stat,
+.cards a {
+  background: var(--card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+.box {
+  padding: 22px;
+}
+
+h2 {
+  font-size: 1.1rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  color: var(--mut);
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+
+/* ---------- Statistiques ---------- */
+
+.stat {
+  position: relative;
+  overflow: hidden;
+  padding: 18px;
+  transition: .2s;
+}
+
+.stat::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--grad);
+  opacity: .9;
+}
+
+.stat:hover {
+  transform: translateY(-2px);
+}
+
+.stat b {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tx);
+}
+
+.stat span {
+  color: var(--mut);
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+
+/* ---------- Cartes du dashboard ---------- */
+
+.cards a {
+  padding: 22px;
+  transition: .25s;
+}
+
+.cards a:hover {
+  transform: translateY(-4px);
+  border-color: rgba(124, 140, 255, 0.55);
+  box-shadow: var(--glow);
+}
+
+.cards a b {
+  font-size: 1.1rem;
+}
+
+
+/* ---------- Formulaires ---------- */
+
+input,
+select {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  color: var(--tx);
+  padding: 11px 12px;
+  transition: .2s;
+}
+
+select option {
+  background: #141a2e;
+  color: var(--tx);
+}
+
+input::placeholder {
+  color: var(--mut);
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--pri);
+  box-shadow: 0 0 0 3px rgba(124, 140, 255, 0.22);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+form button,
+.eleves-header button,
+.modal-actions button,
+#impayes button {
+  background: var(--grad);
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  font-weight: 600;
+  padding: 11px 16px;
+  transition: .2s;
+}
+
+form button:hover,
+.eleves-header button:hover,
+.modal-actions button:hover,
+#impayes button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--glow);
+  opacity: 1;
+}
+
+.modal-actions button:first-child {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--bd);
+  color: var(--tx);
+}
+
+.btn-sm {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--bd);
+  border-radius: 10px;
+}
+
+.btn-sm:hover {
+  border-color: var(--pri);
+  color: var(--pri);
+}
+
+
+/* ---------- Tableaux ---------- */
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+th {
+  padding: 12px 10px;
+  color: var(--mut);
+  font-size: .72rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--bd);
+}
+
+td {
+  padding: 12px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+tr:hover td {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.del {
+  opacity: .6;
+  transition: .2s;
+}
+
+.del:hover {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+.ok { color: var(--ok); }
+.bad { color: var(--bad); }
+.warn { color: var(--warn); }
+
+.msg.msg-ok { background: rgba(52, 211, 153, 0.10); }
+.msg.msg-bad { background: rgba(248, 113, 113, 0.10); }
+
+
+/* ---------- Modales (élèves) ---------- */
+
+.student-modal {
+  backdrop-filter: blur(6px);
+  background: rgba(5, 8, 20, 0.7);
+}
+
+.student-modal-content {
+  background: rgba(20, 26, 46, 0.92);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--bd);
+  border-radius: 20px;
+}
+
+.detail-section {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--bd);
+}
+
+
+/* ---------- Barre de défilement ---------- */
+
+::-webkit-scrollbar { height: 8px; width: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 99px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+
+/* ==========================================
+   LOGIN + REGISTER (carte en verre)
+   ========================================== */
+
+.login-wrap {
+  background:
+    radial-gradient(700px 500px at 15% 10%, rgba(99, 102, 241, 0.35), transparent 60%),
+    radial-gradient(700px 500px at 90% 90%, rgba(236, 72, 153, 0.25), transparent 60%),
+    #0b1020;
+}
+
+.login {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 24px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+}
+
+.login-logo {
+  background: var(--grad);
+  box-shadow: var(--glow);
+}
+
+.login h1 {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.login h2 { color: var(--tx); }
+
+.login-brand,
+.login-description,
+.login-footer,
+.login .field-help {
+  color: var(--mut);
+}
+
+.login-separator,
+.login-footer {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+
+.login label { color: #c7cde4; }
+
+.login input {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--tx);
+}
+
+.login input::placeholder { color: #7c84a0; }
+
+.login input:focus {
+  border-color: var(--pri);
+  box-shadow: 0 0 0 3px rgba(124, 140, 255, 0.25);
+}
+
+.login form button {
+  background: var(--grad);
+  border-radius: 10px;
+  box-shadow: var(--glow);
+}
+
+.login form button:hover {
+  background: var(--grad);
+  filter: brightness(1.1);
+}
+
+.login form .toggle-password,
+.login form .toggle-password:hover {
+  background: transparent;
+  box-shadow: none;
+  color: var(--mut);
+}
+
+.login form .toggle-password:hover { color: var(--tx); }
+
+.login form .reset-button {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--tx);
+  box-shadow: none;
+}
+
+.login .strength span { background: rgba(255, 255, 255, 0.12); }
+
+.login #lf input.input-error,
+.login #rf input.input-error {
+  background: rgba(248, 113, 113, 0.08);
+  border-color: var(--bad);
+}
+
+.login #lf .err.show-error,
+.login #rf .err.show-error {
+  background: rgba(248, 113, 113, 0.10);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fca5a5;
+}
+
+.login #rf .err.show-success {
+  background: rgba(52, 211, 153, 0.10);
+  border-color: rgba(52, 211, 153, 0.4);
+  color: #6ee7b7;
+}
+
+.login .hint a,
+.hint a {
+  color: var(--pri);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.login .hint a:hover { text-decoration: underline; }
+
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 600px) {
+  .box { padding: 16px; }
+  .top { flex-wrap: wrap; }
+  nav a { padding: 9px 12px; font-size: .85rem; }
+}
