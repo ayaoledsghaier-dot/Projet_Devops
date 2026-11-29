@@ -1,0 +1,465 @@
+
+/* ==========================================
+   CONTENEUR DU FORMULAIRE
+   ========================================== */
+
+.paiement-enregistrement {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 24px;
+    margin: 20px 0 30px;
+
+    background: #ffffff;
+    border: 1px solid #dbe2ea;
+    border-radius: 14px;
+}
+
+
+/* ==========================================
+   EN-TÊTE DU FORMULAIRE
+   ========================================== */
+
+.paiement-entete {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+/* Icône du paiement */
+
+.paiement-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 52px;
+    height: 52px;
+
+    background: #e8eef8;
+    color: #172e53;
+    border-radius: 12px;
+
+    flex-shrink: 0;
+}
+
+/* Titre du formulaire */
+
+.paiement-entete h3 {
+    margin: 0 0 6px;
+    color: #172e53;
+    font-size: 21px;
+}
+
+/* Description du formulaire */
+
+.paiement-entete p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+
+/* ==========================================
+   ORGANISATION DU FORMULAIRE
+   ========================================== */
+
+/* Deux champs par ligne */
+
+.paiement-enregistrement .paiement-formulaire {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+/* Organisation de chaque champ */
+
+.paiement-champ {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+/* Titres des champs */
+
+.paiement-champ label {
+    color: #172e53;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* Apparence des champs */
+
+.paiement-enregistrement .paiement-champ input,
+.paiement-enregistrement .paiement-champ select {
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+
+    padding: 12px 15px;
+
+    background: #f4f5fa;
+    border: 1px solid #dbe2ea;
+    border-radius: 10px;
+
+    color: #172e53;
+    font-family: inherit;
+    font-size: 15px;
+
+    box-sizing: border-box;
+    outline: none;
+    transition: 0.2s;
+}
+
+/* Effet lors de la sélection d'un champ */
+
+.paiement-enregistrement .paiement-champ input:focus,
+.paiement-enregistrement .paiement-champ select:focus {
+    border-color: #2854df;
+    box-shadow: 0 0 0 3px rgba(40, 84, 223, 0.1);
+}
+
+
+/* ==========================================
+   COULEUR DES TEXTES INDICATIFS
+   ========================================== */
+
+.paiement-enregistrement select {
+    color: #172e53;
+    cursor: pointer;
+}
+
+.paiement-enregistrement .paiement-champ select:invalid {
+    color: #757575;
+    font-weight: 400;
+}
+
+.paiement-enregistrement select option {
+    color: #172e53;
+}
+
+.paiement-enregistrement select option[value=""] {
+    color: #757575;
+}
+
+
+/* ==========================================
+   POSITIONNEMENT DU MONTANT ET DE LA DEVISE
+   ========================================== */
+
+.paiement-montant {
+    position: relative;
+    width: 100%;
+}
+
+.paiement-enregistrement .paiement-montant input {
+    width: 100%;
+    padding-right: 45px;
+    box-sizing: border-box;
+}
+
+/* Texte indicatif du montant */
+
+.paiement-montant input::placeholder {
+    color: #757575;
+    font-weight: 400;
+    font-size: 1em;
+    opacity: 1;
+}
+
+/* Positionnement du DT */
+
+.paiement-montant span {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    color: #757575;
+    font-weight: 400;
+    font-size: inherit;
+    font-family: inherit;
+
+    pointer-events: none;
+}
+
+
+/* ==========================================
+   DATE DU PAIEMENT
+   ========================================== */
+
+/* Apparence du champ de la date */
+
+.paiement-enregistrement input[type="date"] {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+/* Couleur grise lorsque la date est vide */
+
+.paiement-enregistrement .paiement-champ input[type="date"]:invalid {
+    color: #757575;
+    font-weight: 400;
+}
+
+/* Couleur normale lorsque la date est renseignée */
+
+.paiement-enregistrement .paiement-champ input[type="date"]:valid {
+    color: #172e53;
+}
+
+/* Couleur du texte indicatif dans Chrome et Edge */
+
+.paiement-enregistrement input[type="date"]:invalid::-webkit-datetime-edit {
+    color: #757575;
+}
+
+/* Apparence de l'icône du calendrier */
+
+.paiement-enregistrement input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+}
+
+
+/* ==========================================
+   MODE DE PAIEMENT
+   ========================================== */
+
+/* Suppression de l'ancienne bordure */
+
+.paiement-enregistrement .paiement-mode {
+    grid-column: 1 / -1;
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+/* Titre du mode de paiement */
+
+.paiement-mode legend {
+    padding: 0;
+    margin-bottom: 12px;
+    color: #172e53;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* Organisation des trois options */
+
+.paiement-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+/* Apparence de chaque option */
+
+.paiement-options .paiement-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 15px;
+
+    background: #f8fafc;
+    border: 1px solid #dbe2ea;
+    border-radius: 10px;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+/* Apparence du bouton radio */
+
+.paiement-enregistrement .paiement-option input {
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+
+    padding: 0;
+    margin: 0;
+
+    flex-shrink: 0;
+    accent-color: #172e53;
+}
+
+/* Effet au survol */
+
+.paiement-option:hover {
+    border-color: #315a94;
+    background: #f0f4fa;
+}
+
+/* Option sélectionnée */
+
+.paiement-option:has(input:checked) {
+    background: #e8eef8;
+    border-color: #315a94;
+    color: #172e53;
+}
+
+
+/* ==========================================
+   INFORMATION SUR LES CHAMPS OBLIGATOIRES
+   ========================================== */
+
+.paiement-enregistrement .paiement-information {
+    grid-column: 1 / -1;
+
+    margin: 0;
+    color: #757575;
+    font-size: 14px;
+}
+
+
+/* ==========================================
+   ORGANISATION DES BOUTONS
+   ========================================== */
+
+.paiement-actions {
+    grid-column: 1 / -1;
+
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+}
+
+
+/* ==========================================
+   BOUTON D'ENREGISTREMENT
+   ========================================== */
+
+.paiement-enregistrement .paiement-bouton {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-height: 48px;
+    padding: 14px 20px;
+
+    background: #2854df;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+/* Effet au survol */
+
+.paiement-enregistrement .paiement-bouton:hover {
+    background: #1d43c4;
+}
+
+
+/* ==========================================
+   BOUTON DE RÉINITIALISATION
+   ========================================== */
+
+.paiement-enregistrement .paiement-reinitialiser {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: auto;
+    min-height: 48px;
+    padding: 14px 20px;
+
+    background: #f1f5f9;
+    color: #475569;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+/* Effet au survol */
+
+.paiement-enregistrement .paiement-reinitialiser:hover {
+    background: #e2e8f0;
+    border-color: #94a3b8;
+}
+
+
+/* ==========================================
+   MESSAGE DE CONFIRMATION
+   ========================================== */
+
+#messagePaiement {
+    background: #dcfce7;
+    color: #166534;
+
+    border: 1px solid #86efac;
+    border-radius: 8px;
+
+    padding: 12px 15px;
+    margin-bottom: 15px;
+
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Masquer le message */
+
+#messagePaiement[hidden] {
+    display: none;
+}
+
+
+/* ==========================================
+   ADAPTATION AUX PETITS ÉCRANS
+   ========================================== */
+
+@media (max-width: 600px) {
+
+    .paiement-enregistrement {
+        padding: 15px;
+    }
+
+    /* Un seul champ par ligne */
+
+    .paiement-enregistrement .paiement-formulaire {
+        grid-template-columns: 1fr;
+    }
+
+    /* Modes de paiement verticaux */
+
+    .paiement-options {
+        grid-template-columns: 1fr;
+    }
+
+    /* Boutons verticaux */
+
+    .paiement-actions {
+        flex-direction: column;
+    }
+
+    .paiement-enregistrement .paiement-bouton,
+    .paiement-enregistrement .paiement-reinitialiser {
+        width: 100%;
+    }
+
+}
