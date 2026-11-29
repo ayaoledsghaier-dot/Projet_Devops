@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -5,27 +6,134 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Élèves – École Privée</title>
 <link rel="stylesheet" href="../css/style.css">
-<link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="../css/theme.css">
 </head>
 <body>
+
 <div class="top" id="top"></div>
 <nav id="nav"></nav>
+
 <main>
 <div class="box">
-  <h2>Gestion des élèves</h2>
-  <form id="f1">
-    <input id="n1" placeholder="Nom et prénom" required>
-    <select id="c1"><option>1ère année</option><option>2ème année</option><option>3ème année</option><option>4ème année</option><option>5ème année</option><option>6ème année</option></select>
-    <input id="m1" type="number" min="0" placeholder="Frais mensuels (DT)" required>
-    <button>Ajouter</button>
-  </form>
-  <input id="q1" placeholder="🔍 Rechercher un élève..." style="margin-bottom:10px">
-  <div class="tw"><table id="tb1"></table></div>
+
+  <div class="eleves-header">
+    <div>
+      <h2>Gestion des élèves</h2>
+      <p>Gérez les inscriptions et les informations des élèves.</p>
+    </div>
+
+    <button type="button" id="openForm">
+      + Ajouter un élève
+    </button>
+  </div>
+
+  <div class="eleves-tools">
+    <input id="q1" placeholder="🔍 Rechercher un élève...">
+
+    <select id="filterClass">
+      <option value="">Toutes les classes</option>
+      <option>1ère année</option>
+      <option>2ème année</option>
+      <option>3ème année</option>
+      <option>4ème année</option>
+      <option>5ème année</option>
+      <option>6ème année</option>
+    </select>
+  </div>
+
+  <div class="tw">
+    <table id="tb1"></table>
+  </div>
+
 </div>
 </main>
-<script src="js/theme.js"></script>
+
+<!-- FORMULAIRE AJOUTER ELEVE -->
+<div id="formModal" class="student-modal">
+  <div class="student-modal-content">
+
+    <div class="modal-header">
+      <div>
+        <h2>Nouvelle inscription</h2>
+        <p>Veuillez remplir les informations de l'élève.</p>
+      </div>
+      <button type="button" id="closeForm">✕</button>
+    </div>
+
+    <form id="f1">
+
+      <h3>01. Informations personnelles</h3>
+
+      <div class="student-grid">
+        <input id="n1" placeholder="Nom et prénom" required>
+        <input id="d1" type="date" required>
+
+        <select id="g1" required>
+          <option value="">Sexe</option>
+          <option>Masculin</option>
+          <option>Féminin</option>
+        </select>
+
+        <input id="a1" placeholder="Adresse complète">
+      </div>
+
+      <h3>02. Informations du parent / tuteur</h3>
+
+      <div class="student-grid">
+        <input id="p1" placeholder="Nom du parent" required>
+        <input id="t1" type="tel" placeholder="Téléphone" required>
+        <input id="e1" type="email" placeholder="Email du parent">
+      </div>
+
+      <h3>03. Informations scolaires</h3>
+
+      <div class="student-grid">
+        <select id="c1" required>
+          <option value="">Choisir une classe</option>
+          <option>1ère année</option>
+          <option>2ème année</option>
+          <option>3ème année</option>
+          <option>4ème année</option>
+          <option>5ème année</option>
+          <option>6ème année</option>
+        </select>
+
+        <input id="y1" placeholder="Année scolaire (2026-2027)" required>
+
+        <input id="m1" type="number" min="0"
+          placeholder="Frais mensuels (DT)" required>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="cancelForm">Annuler</button>
+        <button type="submit">Enregistrer l'élève</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<!-- DETAIL ELEVE -->
+<div id="detailModal" class="student-modal">
+  <div class="student-modal-content">
+
+    <div class="modal-header">
+      <div>
+        <h2>Fiche de l'élève</h2>
+        <p>Informations détaillées</p>
+      </div>
+      <button type="button" id="closeDetails">✕</button>
+    </div>
+
+    <div id="detailContent"></div>
+
+  </div>
+</div>
+
 <script src="../js/auth.js"></script>
 <script src="../js/data.js"></script>
 <script src="../js/eleves.js"></script>
+
+  <script src="../js/theme.js"></script>
 </body>
 </html>

@@ -42,3 +42,1056 @@ th{color:var(--mut);font-weight:600}
 .login label{font-size:.85rem;color:var(--mut)}
 .err{color:var(--bad);font-size:.88rem;min-height:1.2em;text-align:center}
 .hint{margin-top:14px;font-size:.8rem;color:var(--mut);text-align:center}
+
+/* ==========================================
+   1. VARIABLES ET COULEURS
+   ========================================== */
+
+:root {
+  --bg: #f6f7fb;
+  --card: #fff;
+  --tx: #1b2030;
+  --mut: #667085;
+  --pri: #2b5adc;
+  --bd: #e1e4ee;
+  --ok: #1a8a4a;
+  --bad: #c93232;
+}
+
+/* Mode sombre */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12141c;
+    --card: #1b1f2b;
+    --tx: #e8eaf2;
+    --mut: #9aa0b5;
+    --pri: #6b8cff;
+    --bd: #2c3142;
+    --ok: #4cc884;
+    --bad: #ff7a7a;
+  }
+}
+
+
+/* ==========================================
+   2. STYLE GENERAL
+   ========================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font-family: system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+
+/* ==========================================
+   3. EN-TETE
+   ========================================== */
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  max-width: 960px;
+  margin: auto;
+  padding: 18px 16px 8px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.sub {
+  color: var(--mut);
+  font-size: .9rem;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: .9rem;
+}
+
+.out {
+  padding: 8px 12px;
+  border: 1px solid var(--bd);
+  background: var(--card);
+  color: var(--tx);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+
+/* ==========================================
+   4. NAVIGATION
+   ========================================== */
+
+nav {
+  display: flex;
+  gap: 6px;
+  max-width: 960px;
+  margin: 12px auto 0;
+  padding: 0 16px;
+  overflow-x: auto;
+}
+
+nav a {
+  flex: 1;
+  white-space: nowrap;
+  text-align: center;
+  text-decoration: none;
+  padding: 10px 14px;
+  border: 1px solid var(--bd);
+  background: var(--card);
+  color: var(--tx);
+  border-radius: 10px;
+  font-size: .95rem;
+}
+
+nav a.on {
+  background: var(--pri);
+  color: #fff;
+  border-color: var(--pri);
+}
+
+
+/* ==========================================
+   5. CONTENU PRINCIPAL
+   ========================================== */
+
+main {
+  max-width: 960px;
+  margin: 12px auto 32px;
+  padding: 0 16px;
+}
+
+.box {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+h3 {
+  margin: 18px 0 8px;
+  font-size: 1rem;
+}
+
+
+/* ==========================================
+   6. STATISTIQUES
+   ========================================== */
+
+.stats {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.stat {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.stat b {
+  display: block;
+  font-size: 1.4rem;
+  color: var(--pri);
+}
+
+.stat span {
+  color: var(--mut);
+  font-size: .8rem;
+}
+
+
+/* ==========================================
+   7. CARTES DU DASHBOARD
+   ========================================== */
+
+.cards {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.cards a {
+  display: block;
+  text-decoration: none;
+  color: var(--tx);
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.cards a b {
+  display: block;
+  font-size: 1.05rem;
+  margin-bottom: 4px;
+}
+
+.cards a span {
+  color: var(--mut);
+  font-size: .85rem;
+}
+
+
+/* ==========================================
+   8. FORMULAIRES GENERAUX
+   ========================================== */
+
+form {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+input,
+select {
+  padding: 9px;
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--tx);
+  font-size: .95rem;
+  width: 100%;
+}
+
+form button {
+  padding: 9px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--pri);
+  color: #fff;
+  cursor: pointer;
+  font-size: .95rem;
+}
+
+
+/* ==========================================
+   9. TABLEAUX
+   ========================================== */
+
+.tw {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .92rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid var(--bd);
+  white-space: nowrap;
+}
+
+th {
+  color: var(--mut);
+  font-weight: 600;
+}
+
+.del {
+  background: none;
+  border: 0;
+  color: var(--bad);
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.empty {
+  color: var(--mut);
+  padding: 10px 0;
+}
+
+
+/* ==========================================
+   10. EDUGEST - INTERFACE DE CONNEXION
+   ========================================== */
+
+/* Arrière-plan */
+
+.login-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(
+    135deg,
+    #f0f4fa,
+    #dce6f4
+  );
+}
+
+
+/* Carte de connexion */
+
+.login {
+  width: 100%;
+  max-width: 420px;
+  padding: 35px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  box-shadow: 0 15px 45px rgba(23, 46, 83, 0.10);
+}
+
+
+/* Logo */
+
+.login-logo {
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 14px;
+  background: #172e53;
+  color: #ffffff;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* Nom EduGest */
+
+.login h1 {
+  font-size: 30px;
+  font-weight: 750;
+  color: #172e53;
+  text-align: center;
+  letter-spacing: -1px;
+  margin-bottom: 4px;
+}
+
+
+/* Sous-titre */
+
+.login-brand {
+  text-align: center;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.login .sub {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+
+/* Séparateur */
+
+.login-separator {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 24px 0;
+}
+
+
+/* Titre de bienvenue */
+
+.login h2 {
+  font-size: 22px;
+  color: #172e53;
+  margin-bottom: 5px;
+}
+
+
+/* Description */
+
+.login-description {
+  font-size: 13px;
+  color: #64748b;
+  margin-bottom: 24px;
+}
+
+
+/* Formulaire de connexion */
+
+.login form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+
+/* Labels */
+
+.login label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+
+/* Champs de saisie */
+
+.login input {
+  width: 100%;
+  padding: 13px;
+  background: #f8fafc;
+  color: #172e53;
+  border: 1px solid #dbe2ea;
+  border-radius: 9px;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+
+/* Texte indicatif */
+
+.login input::placeholder {
+  color: #64748b;
+}
+
+
+/* Champ sélectionné */
+
+.login input:focus {
+  outline: none;
+  border-color: #315a94;
+  box-shadow: 0 0 0 3px rgba(49, 90, 148, 0.10);
+}
+
+
+/* Bouton de connexion */
+
+.login form button {
+  width: 100%;
+  padding: 13px;
+  background: #172e53;
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+
+/* Animation du bouton */
+
+.login form button:hover {
+  background: #254878;
+  transform: translateY(-1px);
+}
+
+
+/* Messages d'erreur */
+
+.err {
+  color: var(--bad);
+  font-size: .88rem;
+  min-height: 1.2em;
+  text-align: center;
+}
+
+.login .err {
+  color: #dc2626;
+}
+
+
+/* Indication de démonstration */
+
+.hint {
+  margin-top: 14px;
+  font-size: .8rem;
+  color: var(--mut);
+  text-align: center;
+}
+
+
+/* Pied de page */
+
+.login-footer {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
+}
+
+
+/* Adaptation aux petits écrans */
+
+@media (max-width: 480px) {
+  .login {
+    padding: 24px;
+  }
+}
+
+
+/* ==========================================
+   11. AFFICHER / MASQUER LE MOT DE PASSE
+   ========================================== */
+
+/* Conteneur du champ et de l'icône */
+
+.login .password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+
+/* Réserver un espace pour l'icône */
+
+.login .password-wrapper input {
+  padding-right: 48px;
+}
+
+
+/* Bouton en forme d'œil */
+
+.login form .toggle-password {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  color: #64748b;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+
+/* Effet au survol de l'icône */
+
+.login form .toggle-password:hover {
+  background: transparent;
+  color: #172e53;
+  transform: translateY(-50%);
+}
+
+
+/* Sélection de l'icône au clavier */
+
+.login form .toggle-password:focus-visible {
+  outline: 2px solid #315a94;
+  outline-offset: 2px;
+}
+
+
+/* ==========================================
+   12. GESTION DES ERREURS DE CONNEXION
+   ========================================== */
+
+/* Champ invalide */
+
+.login #lf input.input-error {
+  border: 1px solid #dc2626;
+  background: #fffafa;
+}
+
+
+/* Champ invalide sélectionné */
+
+.login #lf input.input-error:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10);
+}
+
+
+/* Zone d'erreur vide */
+
+.login #lf .err {
+  min-height: 0;
+  margin: 0;
+}
+
+
+/* Encadré du message d'erreur */
+
+.login #lf .err.show-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.5;
+  animation: errorAppear 0.2s ease-in-out;
+}
+
+
+/* Animation du message */
+
+@keyframes errorAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* Respecter les préférences d'accessibilité */
+
+@media (prefers-reduced-motion: reduce) {
+  .login #lf .err.show-error {
+    animation: none;
+  }
+}
+
+
+/* ==========================================
+   13. BOUTON DE REINITIALISATION
+   ========================================== */
+
+/* Style du bouton Réinitialiser */
+
+.login form .reset-button {
+  width: 100%;
+  padding: 12px;
+  background: #ffffff;
+  color: #172e53;
+  border: 1px solid #dbe2ea;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+
+  /* Alignement de l'icône et du texte */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+
+/* Effet au survol */
+
+.login form .reset-button:hover {
+  background: #f0f4fa;
+  border-color: #315a94;
+  transform: translateY(-1px);
+}
+
+
+/* Navigation au clavier */
+
+.login form .reset-button:focus-visible {
+  outline: 2px solid #315a94;
+  outline-offset: 2px;
+}
+
+
+/* Style de l'icône */
+
+.login form .reset-button svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+
+/* Rotation de l'icône au survol */
+
+.login form .reset-button:hover svg {
+  transform: rotate(-45deg);
+}
+
+
+/* Respecter les préférences d'accessibilité */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .login form .reset-button {
+    transition: none;
+  }
+
+  .login form .reset-button:hover {
+    transform: none;
+  }
+
+  .login form .reset-button svg {
+    transition: none;
+  }
+
+  .login form .reset-button:hover svg {
+    transform: none;
+  }
+
+}
+
+
+/* ==========================================
+   14. INSCRIPTION (REGISTER)
+   ========================================== */
+
+/* Textes d'aide sous les champs */
+
+.login .field-help {
+  display: block;
+  min-height: 1em;
+  margin-top: -4px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.login .field-help.help-ok  { color: #16a34a; }
+.login .field-help.help-bad { color: #dc2626; }
+
+
+/* Jauge de force du mot de passe */
+
+.login .strength {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: -2px;
+}
+
+.login .strength span {
+  height: 5px;
+  border-radius: 99px;
+  background: #e2e8f0;
+  transition: background 0.2s;
+}
+
+.login .strength[data-level="1"] span:nth-child(-n+1) { background: #dc2626; }
+.login .strength[data-level="2"] span:nth-child(-n+2) { background: #f59e0b; }
+.login .strength[data-level="3"] span:nth-child(-n+3) { background: #2b8a3e; }
+.login .strength[data-level="4"] span:nth-child(-n+4) { background: #16a34a; }
+
+
+/* Champ invalide */
+
+.login #rf input.input-error {
+  border: 1px solid #dc2626;
+  background: #fffafa;
+}
+
+.login #rf input.input-error:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10);
+}
+
+
+/* Zone de message vide */
+
+.login #rf .err {
+  min-height: 0;
+  margin: 0;
+}
+
+
+/* Message d'erreur */
+
+.login #rf .err.show-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.5;
+  animation: errorAppear 0.2s ease-in-out;
+}
+
+
+/* Message de succès */
+
+.login #rf .err.show-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.5;
+  animation: errorAppear 0.2s ease-in-out;
+}
+
+
+/* Bouton désactivé après succès */
+
+.login form button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+
+/* Respecter les préférences d'accessibilité */
+
+@media (prefers-reduced-motion: reduce) {
+  .login #rf .err.show-error,
+  .login #rf .err.show-success {
+    animation: none;
+  }
+}
+
+
+
+
+/* ==========================================
+   15. PAGE PAIEMENTS
+   ========================================== */
+
+:root {
+  --warn: #b7791f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --warn: #f0b429;
+  }
+}
+
+.warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+
+/* Message sous le formulaire */
+
+.msg {
+  min-height: 0;
+  font-size: .88rem;
+}
+
+.msg.msg-ok,
+.msg.msg-bad {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--bd);
+}
+
+.msg.msg-ok {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.msg.msg-bad {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+
+
+/* Grille des 10 mois */
+
+.mgrid {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.mc {
+  display: inline-block;
+  width: 24px;
+  height: 22px;
+  line-height: 20px;
+  border-radius: 5px;
+  border: 1px solid var(--bd);
+  font-size: .68rem;
+  font-style: normal;
+  font-weight: 600;
+  text-align: center;
+}
+
+.mc.m-ok {
+  color: var(--ok);
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 18%, transparent);
+}
+
+.mc.m-part {
+  color: var(--warn);
+  border-color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+}
+
+.mc.m-no {
+  color: var(--mut);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+  font-size: .8rem;
+  color: var(--mut);
+}
+
+.legend .mc {
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+}
+
+
+/* Barre de filtres */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.toolbar select {
+  width: auto;
+  flex: 1 1 160px;
+}
+
+.btn-sm {
+  padding: 9px 14px;
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--tx);
+  font-size: .9rem;
+  cursor: pointer;
+}
+
+.btn-sm:hover {
+  border-color: var(--pri);
+  color: var(--pri);
+}
+
+.icon-btn {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+/* ==========================================
+   16. STYLES AJOUTES PAR L'EQUIPE (eleves, impayes, alertes)
+   ========================================== */
+
+/* =================================
+   GESTION DES ELEVES
+================================= */
+.eleves-header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px;flex-wrap:wrap}
+.eleves-header p,.modal-header p{color:var(--mut);margin:5px 0 0;font-size:.9rem}
+.eleves-header button,.modal-actions button{padding:11px 17px;border:none;border-radius:9px;background:var(--pri);color:white;font-size:.9rem;cursor:pointer;transition:.2s}
+.eleves-header button:hover,.modal-actions button:hover{opacity:.85;transform:translateY(-1px)}
+.eleves-tools{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.eleves-tools input{flex:1;min-width:200px}
+.eleves-tools select{min-width:170px}
+/* MODALS */
+.student-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.60);z-index:9999;padding:20px;overflow-y:auto;align-items:center;justify-content:center}
+.student-modal.show{display:flex}
+.student-modal-content{background:var(--card);color:var(--tx);border:1px solid var(--bd);width:100%;max-width:750px;border-radius:15px;padding:25px;max-height:90vh;overflow-y:auto;box-shadow:0 15px 45px rgba(0,0,0,.18);animation:modalOpen .2s ease}
+@keyframes modalOpen{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:20px;border-bottom:1px solid var(--bd);padding-bottom:16px}
+.modal-header h2{margin:0;font-size:1.25rem}
+.modal-header button{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 11px;cursor:pointer}
+/* FORMULAIRE */
+.student-modal-content form{display:block;margin:0}
+.student-modal-content h3{color:var(--pri);font-size:1rem;margin:25px 0 14px;padding-bottom:9px;border-bottom:1px solid var(--bd)}
+.student-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.student-grid input,.student-grid select{width:100%;min-width:0;padding:12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:.93rem;outline:none;transition:.2s}
+.student-grid input:focus,.student-grid select:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(43,90,220,.10)}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:30px;padding-top:18px;border-top:1px solid var(--bd)}
+.modal-actions button:first-child{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+/* DETAILS ELEVE */
+.detail-section{padding:16px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;margin-bottom:14px}
+.detail-section h3{color:var(--pri);margin:0 0 13px;font-size:1rem}
+.detail-section p{margin:9px 0;color:var(--tx);font-size:.92rem}
+.detail-section p b{color:var(--mut)}
+/* RESPONSIVE */
+@media(max-width:600px){
+  .student-grid{grid-template-columns:1fr}
+  .student-modal{padding:10px}
+  .student-modal-content{padding:17px;max-height:95vh}
+  .eleves-header{align-items:stretch}
+  .eleves-header button{width:100%}
+  .modal-actions{flex-direction:column-reverse}
+  .modal-actions button{width:100%}
+}
+
+/* =================================
+   SUIVI DES IMPAYES
+================================= */
+#impayes{margin-top:10px}
+#impayes th{background:var(--bg)}
+#impayes td{padding:12px 9px}
+#impayes tr:hover{background:var(--bg);transition:.2s}
+.statut-paye{color:var(--ok);font-weight:700}
+.statut-partiel{color:#d99016;font-weight:700}
+.statut-impaye{color:var(--bad);font-weight:700}
+#impayes button{background:var(--pri);color:white;border:none;border-radius:7px;padding:7px 12px;cursor:pointer;font-size:.85rem;transition:.2s}
+#impayes button:hover{opacity:.85;transform:translateY(-1px)}
+
+/* =================================
+   ALERTES ET RAPPELS
+================================= */
+#alertes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+#alertes .box{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--bad) !important;border-radius:11px;padding:15px;margin:0 !important;transition:.2s}
+#alertes .box:hover{transform:translateY(-2px);box-shadow:0 5px 15px rgba(0,0,0,.06)}
+#alertes strong{display:block;color:var(--tx);font-size:.98rem;margin-bottom:8px}
+#alertes p{color:var(--bad);font-weight:700;margin:7px 0}
+#alertes span{color:var(--mut);font-size:.85rem}
+#alertes > p{grid-column:1 / -1;background:rgba(26,138,74,.08);border:1px solid var(--ok);color:var(--ok) !important;border-radius:10px;padding:14px;font-weight:600;margin:0}
+
+/* =================================
+   RESPONSIVE PAIEMENTS
+================================= */
+@media(max-width:600px){
+  #alertes{grid-template-columns:1fr}
+  #impayes{font-size:.82rem}
+  #impayes th,#impayes td{padding:9px 7px}
+}
