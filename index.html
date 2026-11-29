@@ -182,6 +182,7 @@
     </div>
 
   </div>
+<<<<<<< HEAD
 
   <!-- Authentification -->
   <script src="js/auth.js"></script>
@@ -410,6 +411,22 @@
 
   </script>
 
+=======
+</div>
+<script src="js/theme.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (session()) location.href = "dashboard.html";
+document.getElementById("lf").onsubmit = function (e) {
+  e.preventDefault();
+  if (login(document.getElementById("u").value.trim(), document.getElementById("p").value)) {
+    location.href = "dashboard.html";
+  } else {
+    document.getElementById("err").textContent = "Identifiants incorrects.";
+  }
+};
+</script>
+>>>>>>> origin/dev
 </body>
 
 </html>
