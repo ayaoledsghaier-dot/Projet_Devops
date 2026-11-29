@@ -3,51 +3,156 @@ pipeline {
 
     options {
         timestamps()
+        disableConcurrentBuilds()
+        skipDefaultCheckout()
     }
 
     environment {
         IMAGE = 'ayasghier/ecole-privee'
         TAG = "build-${BUILD_NUMBER}"
+        CONTAINER = "monapp_test-${BUILD_NUMBER}"
+        PORT = '8085'
+        BASE_URL = 'http://localhost:8085'
         DOCKER = '"C:\\Users\\ASUS LAPTOP\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"'
     }
 
     stages {
 
+        // ==========================================
+        // 1. RECUPERATION DU PROJET
+        // ==========================================
+
         stage('Checkout') {
             steps {
                 checkout scm
-                echo '【entity-GitHub¦canonical_name=GitHub】 project downloaded'
+                echo 'Projet GitHub recupere avec succes'
             }
         }
+
+        // ==========================================
+        // 2. VERIFICATION DE L'ENVIRONNEMENT
+        // ==========================================
 
         stage('Setup') {
             steps {
                 bat '''
+                    @echo off
+
                     %DOCKER% --version
+                    if errorlevel 1 exit /b 1
+
+                    %DOCKER% info > nul
+                    if errorlevel 1 exit /b 1
+
                     git --version
+                    if errorlevel 1 exit /b 1
+
                     if not exist index.html exit /b 1
-                    if not exist artifacts mkdir artifacts
+                    if not exist Dockerfile exit /b 1
+
+                    if exist artifacts rmdir /s /q artifacts
+                    mkdir artifacts
                 '''
             }
         }
 
-        stage('Docker Build') {
+        // ==========================================
+        // 3. CONSTRUCTION DE L'IMAGE DOCKER
+        // ==========================================
+
+        stage('Build') {
             steps {
                 bat '%DOCKER% build -t %IMAGE%:%TAG% .'
             }
         }
 
-        stage('Smoke Test') {
+        // ==========================================
+        // 4. DEMARRAGE DU CONTENEUR
+        // ==========================================
+
+        stage('Run Docker') {
             steps {
                 bat '''
-                    %DOCKER% rm -f monapp_test 2>nul || exit /b 0
-
-                    %DOCKER% run -d --name monapp_test -p 8085:80 %IMAGE%:%TAG%
-
-                    powershell -NoProfile -Command "Start-Sleep -Seconds 5; try { $r=Invoke-WebRequest 'http://localhost:8085' -UseBasicParsing; if ($r.StatusCode -eq 200) { 'PASSED' | Out-File artifacts/smoke-result.txt } else { throw 'HTTP error' } } catch { 'FAILED' | Out-File artifacts/smoke-result.txt; exit 1 }"
+                    %DOCKER% rm -f %CONTAINER% 2>nul || exit /b 0
+                    %DOCKER% run -d --name %CONTAINER% -p %PORT%:80 %IMAGE%:%TAG%
                 '''
             }
         }
+
+        // ==========================================
+        // 5. SMOKE TEST - ECOLE PRIVEE
+        // ==========================================
+
+        stage('Smoke Test') {
+            steps {
+                powershell '''
+                    $ErrorActionPreference = "Stop"
+
+                    $baseUrl = $env:BASE_URL
+                    $report = "artifacts/smoke-result.txt"
+
+                    $script:passed = 0
+                    $script:failed = 0
+
+                    "SMOKE TEST - ECOLE PRIVEE" |
+                        Out-File $report
+
+                    function Tester {
+                        param(
+                            [string]$nom,
+                            [bool]$condition
+                        )
+
+                        if ($condition) {
+                            $message = "[PASS] $nom"
+                            $script:passed++
+                        }
+                        else {
+                            $message = "[FAIL] $nom"
+                            $script:failed++
+                        }
+
+                        Write-Host $message
+                        Add-Content $report $message
+                    }
+
+                    function RecupererPage {
+                        param([string]$chemin)
+
+                        try {
+                            $response = Invoke-WebRequest `
+                                -Uri "$baseUrl/$chemin" `
+                                -UseBasicParsing `
+                                -TimeoutSec 10
+
+                            Tester "HTTP 200 : $chemin" `
+                                ($response.StatusCode -eq 200)
+
+                            return $response.Content
+                        }
+                        catch {
+                            Tester "HTTP 200 : $chemin" $false
+                            return ""
+                        }
+                    }
+
+                    Start-Sleep -Seconds 5
+
+                    $index = RecupererPage "index.html"
+                    Tester "Page index contient du contenu" ($index.Length -gt 100)
+
+                    Add-Content $report ""
+                    Add-Content $report "PASSED: $script:passed"
+                    Add-Content $report "FAILED: $script:failed"
+
+                    if ($script:failed -gt 0) { exit 1 }
+                '''
+            }
+        }
+
+        // ==========================================
+        // 6. PUSH DOCKER HUB
+        // ==========================================
 
         stage('Push Docker Hub') {
             steps {
@@ -72,6 +177,10 @@ pipeline {
             }
         }
 
+        // ==========================================
+        // 7. ARCHIVAGE
+        // ==========================================
+
         stage('Archive Artifacts') {
             steps {
                 bat '''
@@ -85,16 +194,20 @@ pipeline {
             }
         }
 
+        // ==========================================
+        // 8. NETTOYAGE
+        // ==========================================
+
         stage('Cleanup') {
             steps {
-                bat '%DOCKER% rm -f monapp_test 2>nul || exit /b 0'
+                bat '%DOCKER% rm -f %CONTAINER% 2>nul || exit /b 0'
             }
         }
     }
 
     post {
         always {
-            bat '%DOCKER% rm -f monapp_test 2>nul || exit /b 0'
+            bat '%DOCKER% rm -f %CONTAINER% 2>nul || exit /b 0'
             archiveArtifacts artifacts: 'artifacts/**',
                 allowEmptyArchive: true
         }
