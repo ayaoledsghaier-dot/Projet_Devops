@@ -1,110 +1,296 @@
+
 pipeline {
     agent any
 
     options {
         timestamps()
+        disableConcurrentBuilds()
+        skipDefaultCheckout()
     }
 
     environment {
-        IMAGE = 'ayasghier/ecole-privee'
+        IMAGE = 'edugest-auth'
         TAG = "build-${BUILD_NUMBER}"
-        DOCKER = '"C:\\Users\\ASUS LAPTOP\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"'
+        CONTAINER = "edugest-auth-test-${BUILD_NUMBER}"
+        PORT = '8085'
+        BASE_URL = 'http://localhost:8085'
     }
 
     stages {
 
+        // ==========================================
+        // 1. RECUPERATION DU PROJET
+        // ==========================================
+
         stage('Checkout') {
             steps {
                 checkout scm
-                echo '【entity-GitHub¦canonical_name=GitHub】 project downloaded'
+                echo 'Projet GitHub recupere avec succes'
             }
         }
+
+        // ==========================================
+        // 2. VERIFICATION DE L'ENVIRONNEMENT
+        // ==========================================
 
         stage('Setup') {
             steps {
                 bat '''
-                    %DOCKER% --version
+                    @echo off
+
+                    docker --version
+                    if errorlevel 1 exit /b 1
+
+                    docker info > nul
+                    if errorlevel 1 exit /b 1
+
                     git --version
+                    if errorlevel 1 exit /b 1
+
                     if not exist index.html exit /b 1
-                    if not exist artifacts mkdir artifacts
+                    if not exist register.html exit /b 1
+                    if not exist js/auth.js exit /b 1
+                    if not exist js/register.js exit /b 1
+                    if not exist Dockerfile exit /b 1
+
+                    if exist artifacts rmdir /s /q artifacts
+                    mkdir artifacts
                 '''
             }
         }
 
-        stage('Docker Build') {
+        // ==========================================
+        // 3. CONSTRUCTION DE L'IMAGE DOCKER
+        // ==========================================
+
+        stage('Build') {
             steps {
-                bat '%DOCKER% build -t %IMAGE%:%TAG% .'
+                bat 'docker build -t %IMAGE%:%TAG% .'
             }
         }
+
+        // ==========================================
+        // 4. DEMARRAGE DU CONTENEUR
+        // ==========================================
+
+        stage('Run Docker') {
+            steps {
+                bat '''
+                    docker run -d --name %CONTAINER% -p %PORT%:80 %IMAGE%:%TAG%
+                '''
+            }
+        }
+
+        // ==========================================
+        // 5. SMOKE TEST AUTHENTIFICATION
+        // ==========================================
 
         stage('Smoke Test') {
             steps {
-                bat '''
-                    %DOCKER% rm -f monapp_test 2>nul || exit /b 0
+                powershell '''
+                    $ErrorActionPreference = "Stop"
 
-                    %DOCKER% run -d --name monapp_test -p 8085:80 %IMAGE%:%TAG%
+                    $baseUrl = $env:BASE_URL
+                    $report = "artifacts/smoke-result.txt"
 
-                    powershell -NoProfile -Command "Start-Sleep -Seconds 5; try { $r=Invoke-WebRequest 'http://localhost:8085' -UseBasicParsing; if ($r.StatusCode -eq 200) { 'PASSED' | Out-File artifacts/smoke-result.txt } else { throw 'HTTP error' } } catch { 'FAILED' | Out-File artifacts/smoke-result.txt; exit 1 }"
+                    $script:passed = 0
+                    $script:failed = 0
+
+                    "SMOKE TEST - FEATURE AUTH" |
+                        Out-File $report
+
+                    function Tester {
+                        param(
+                            [string]$nom,
+                            [bool]$condition
+                        )
+
+                        if ($condition) {
+                            $message = "[PASS] $nom"
+                            $script:passed++
+                        }
+                        else {
+                            $message = "[FAIL] $nom"
+                            $script:failed++
+                        }
+
+                        Write-Host $message
+                        Add-Content $report $message
+                    }
+
+                    function RecupererPage {
+                        param([string]$chemin)
+
+                        try {
+                            $response = Invoke-WebRequest `
+                                -Uri "$baseUrl/$chemin" `
+                                -UseBasicParsing `
+                                -TimeoutSec 10
+
+                            Tester "HTTP 200 : $chemin" `
+                                ($response.StatusCode -eq 200)
+
+                            return $response.Content
+                        }
+                        catch {
+                            Tester "HTTP 200 : $chemin" $false
+                            return ""
+                        }
+                    }
+
+                    # Attendre le demarrage de Nginx
+
+                    for ($i = 0; $i -lt 10; $i++) {
+                        try {
+                            $null = Invoke-WebRequest `
+                                -Uri $baseUrl `
+                                -UseBasicParsing `
+                                -TimeoutSec 3
+
+                            break
+                        }
+                        catch {
+                            Start-Sleep -Seconds 2
+                        }
+                    }
+
+                    # ------------------------------
+                    # TESTS LOGIN
+                    # ------------------------------
+
+                    Write-Host "===== LOGIN ====="
+                    Add-Content $report "===== LOGIN ====="
+
+                    $login = RecupererPage "index.html"
+
+                    Tester "Formulaire Login" `
+                        ($login -match 'id="lf"')
+
+                    Tester "Champ identifiant Login" `
+                        ($login -match 'id="u"')
+
+                    Tester "Champ mot de passe Login" `
+                        ($login -match 'id="p"')
+
+                    Tester "Bouton afficher mot de passe" `
+                        ($login -match 'id="togglePassword"')
+
+                    Tester "Bouton reinitialiser" `
+                        ($login -match 'id="resetForm"')
+
+                    Tester "Zone message erreur" `
+                        ($login -match 'id="err"')
+
+                    Tester "Lien vers inscription" `
+                        ($login -match 'href="register.html"')
+
+                    # ------------------------------
+                    # TESTS REGISTER
+                    # ------------------------------
+
+                    Write-Host "===== REGISTER ====="
+                    Add-Content $report "===== REGISTER ====="
+
+                    $register = RecupererPage "register.html"
+
+                    Tester "Formulaire Register" `
+                        ($register -match 'id="rf"')
+
+                    Tester "Champ identifiant Register" `
+                        ($register -match 'id="u"')
+
+                    Tester "Champ mot de passe Register" `
+                        ($register -match 'id="p"')
+
+                    Tester "Confirmation mot de passe" `
+                        ($register -match 'id="p2"')
+
+                    Tester "Force du mot de passe" `
+                        ($register -match 'id="strength"')
+
+                    Tester "Bouton inscription" `
+                        ($register -match 'id="btn"')
+
+                    Tester "Lien vers connexion" `
+                        ($register -match 'href="index.html"')
+
+                    # ------------------------------
+                    # TESTS DES RESSOURCES
+                    # ------------------------------
+
+                    Write-Host "===== RESSOURCES ====="
+                    Add-Content $report "===== RESSOURCES ====="
+
+                    $null = RecupererPage "js/auth.js"
+                    $null = RecupererPage "js/register.js"
+                    $null = RecupererPage "css/style.css"
+                    $null = RecupererPage "dashboard.html"
+
+                    # ------------------------------
+                    # RESULTAT FINAL
+                    # ------------------------------
+
+                    $total = $passed + $failed
+
+                    $resultats = @(
+                        "===== RESULTAT FINAL ====="
+                        "Tests reussis : $passed"
+                        "Tests echoues : $failed"
+                        "Total : $total"
+                    )
+
+                    foreach ($ligne in $resultats) {
+                        Write-Host $ligne
+                        Add-Content $report $ligne
+                    }
+
+                    if ($failed -gt 0) {
+                        Add-Content $report "SMOKE TEST AUTH : FAILED"
+                        exit 1
+                    }
+
+                    Add-Content $report "SMOKE TEST AUTH : PASSED"
+                    Write-Host "SMOKE TEST AUTH : PASSED"
+                    exit 0
                 '''
             }
         }
 
-        stage('Push Docker Hub') {
-            steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'dockerhub-creds',
-                        usernameVariable: 'DOCKERHUB_USER',
-                        passwordVariable: 'DOCKERHUB_PASS'
-                    )
-                ]) {
-                    bat '''
-                        echo %DOCKERHUB_PASS% | %DOCKER% login -u %DOCKERHUB_USER% --password-stdin
-
-                        %DOCKER% tag %IMAGE%:%TAG% %IMAGE%:latest
-
-                        %DOCKER% push %IMAGE%:%TAG%
-                        %DOCKER% push %IMAGE%:latest
-
-                        %DOCKER% logout
-                    '''
-                }
-            }
-        }
+        // ==========================================
+        // 6. ARCHIVAGE DES RESULTATS
+        // ==========================================
 
         stage('Archive Artifacts') {
             steps {
                 bat '''
                     echo Build: %BUILD_NUMBER% > artifacts/pipeline-report.txt
                     echo Image: %IMAGE%:%TAG% >> artifacts/pipeline-report.txt
-                    echo Status: Build and Push >> artifacts/pipeline-report.txt
+                    echo Feature: Authentification >> artifacts/pipeline-report.txt
+                    echo Status: SUCCESS >> artifacts/pipeline-report.txt
                 '''
-
-                archiveArtifacts artifacts: 'artifacts/**',
-                    fingerprint: true
-            }
-        }
-
-        stage('Cleanup') {
-            steps {
-                bat '%DOCKER% rm -f monapp_test 2>nul || exit /b 0'
             }
         }
     }
 
+    // ==========================================
+    // NETTOYAGE ET RESULTAT DU PIPELINE
+    // ==========================================
+
     post {
         always {
-            bat '%DOCKER% rm -f monapp_test 2>nul || exit /b 0'
+            bat 'docker rm -f %CONTAINER% 2>nul || exit /b 0'
+
             archiveArtifacts artifacts: 'artifacts/**',
-                allowEmptyArchive: true
+                allowEmptyArchive: true,
+                fingerprint: true
         }
 
         success {
-            echo 'Build + Test + Push OK'
+            echo 'Smoke Test Authentification : SUCCESS'
         }
 
         failure {
-            echo 'Build / Tests / Push KO'
+            echo 'Smoke Test Authentification : FAILURE'
         }
     }
 }
