@@ -574,3 +574,97 @@ th {
     animation: none;
   }
 }
+
+
+/* ==========================================
+   13. INSCRIPTION (REGISTER)
+   ========================================== */
+
+/* Textes d'aide sous les champs */
+.login .field-help {
+  display: block;
+  min-height: 1em;
+  margin-top: -4px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.login .field-help.help-ok  { color: #16a34a; }
+.login .field-help.help-bad { color: #dc2626; }
+
+/* Jauge de force du mot de passe */
+.login .strength {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: -2px;
+}
+
+.login .strength span {
+  height: 5px;
+  border-radius: 99px;
+  background: #e2e8f0;
+  transition: background 0.2s;
+}
+
+.login .strength[data-level="1"] span:nth-child(-n+1) { background: #dc2626; }
+.login .strength[data-level="2"] span:nth-child(-n+2) { background: #f59e0b; }
+.login .strength[data-level="3"] span:nth-child(-n+3) { background: #2b8a3e; }
+.login .strength[data-level="4"] span:nth-child(-n+4) { background: #16a34a; }
+
+/* Champ invalide */
+.login #rf input.input-error {
+  border: 1px solid #dc2626;
+  background: #fffafa;
+}
+
+.login #rf input.input-error:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10);
+}
+
+/* Zone de message vide */
+.login #rf .err {
+  min-height: 0;
+  margin: 0;
+}
+
+/* Message d'erreur */
+.login #rf .err.show-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.5;
+  animation: errorAppear 0.2s ease-in-out;
+}
+
+/* Message de succès */
+.login #rf .err.show-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.5;
+  animation: errorAppear 0.2s ease-in-out;
+}
+
+/* Bouton désactivé après succès */
+.login form button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login #rf .err.show-error,
+  .login #rf .err.show-success {
+    animation: none;
+  }
+}
