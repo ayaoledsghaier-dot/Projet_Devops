@@ -89,7 +89,7 @@ th{color:var(--mut);font-weight:600}
 }
 
 .eleves-tools input,
-.eleves-tools select {
+S.eleves-tools select {
   flex: 1;
   min-width: 160px;
 }
@@ -97,4 +97,4 @@ th{color:var(--mut);font-weight:600}
 /* Modal Ajouter Eleve */
 .modal {
   position: fixed;
-  inset: 0
+  inset: 0}
