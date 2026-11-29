@@ -42,3 +42,59 @@ th{color:var(--mut);font-weight:600}
 .login label{font-size:.85rem;color:var(--mut)}
 .err{color:var(--bad);font-size:.88rem;min-height:1.2em;text-align:center}
 .hint{margin-top:14px;font-size:.8rem;color:var(--mut);text-align:center}
+
+/* =================================
+   GESTION DES ELEVES
+================================= */
+
+.eleves-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.eleves-header p,
+.modal-header p {
+  color: var(--mut);
+  margin: 5px 0 0;
+  font-size: .9rem;
+}
+
+.eleves-header button,
+.modal-actions button {
+  padding: 11px 17px;
+  border: none;
+  border-radius: 9px;
+  background: var(--pri);
+  color: white;
+  font-size: .9rem;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.eleves-header button:hover,
+.modal-actions button:hover {
+  opacity: .85;
+  transform: translateY(-1px);
+}
+
+.eleves-tools {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.eleves-tools input,
+S.eleves-tools select {
+  flex: 1;
+  min-width: 160px;
+}
+
+/* Modal Ajouter Eleve */
+.modal {
+  position: fixed;
+  inset: 0}
