@@ -1,31 +1,378 @@
+
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paiements – École Privée</title>
-<link rel="stylesheet" href="../css/style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Paiements – École Privée</title>
+
+    <!-- Style général de l'application -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <!-- Style spécifique aux paiements -->
+    <link rel="stylesheet" href="../css/paiement-enregistrement.css">
 </head>
+
 <body>
+ paiement/enregistrement
+
+    <!-- En-tête et menu de navigation -->
+    <div class="top" id="top"></div>
+    <nav id="nav"></nav>
+
+    <main>
+        <div class="box">
+
+            <h2>Paiements des frais de scolarité</h2>
+
+            <!-- ====================================== -->
+            <!-- 1. ENREGISTREMENT DES PAIEMENTS         -->
+            <!-- ====================================== -->
+
+            <section class="paiement-enregistrement">
+
+                <!-- En-tête du formulaire -->
+                <div class="paiement-entete">
+
+                    <div class="paiement-icone">
+
+                        <svg width="28" height="28"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+
+                            <rect x="2" y="5" width="20"
+                                height="14" rx="3"/>
+                            <path d="M2 10h20"/>
+                            <path d="M6 15h4"/>
+
+                        </svg>
+
+                    </div>
+
+                    <div>
+                        <h3>Enregistrement d'un paiement</h3>
+                        <p>Enregistrer les frais de scolarité d'un élève.</p>
+                    </div>
+
+                </div>
+
+                <!-- ====================================== -->
+                <!-- MESSAGE DE CONFIRMATION                -->
+                <!-- ====================================== -->
+
+                <div id="messagePaiement" role="status" hidden>
+
+                    ✓ Paiement enregistré avec succès !
+
+                </div>
+
+                <!-- ====================================== -->
+                <!-- FORMULAIRE DE PAIEMENT                 -->
+                <!-- ====================================== -->
+
+                <form id="f3" class="paiement-formulaire">
+
+                    <!-- Sélection de l'élève -->
+                    <div class="paiement-champ">
+
+                        <label for="e3">Élève *</label>
+
+                        <select id="e3" required>
+
+                            <option value="" disabled selected>
+                                Sélectionner un élève
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- Sélection du mois -->
+                    <div class="paiement-champ">
+
+                        <label for="m3">Mois du paiement *</label>
+
+                        <select id="m3" required>
+
+                            <option value="" disabled selected>
+                                Sélectionner un mois
+                            </option>
+
+                            <option>Septembre</option>
+                            <option>Octobre</option>
+                            <option>Novembre</option>
+                            <option>Décembre</option>
+                            <option>Janvier</option>
+                            <option>Février</option>
+                            <option>Mars</option>
+                            <option>Avril</option>
+                            <option>Mai</option>
+                            <option>Juin</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- Saisie du montant -->
+                    <div class="paiement-champ">
+
+                        <label for="v3">Montant *</label>
+
+                        <div class="paiement-montant">
+
+                            <input
+                                id="v3"
+                                type="number"
+                                min="1"
+                                placeholder="Saisir le montant"
+                                required
+                            >
+
+                            <span>DT</span>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- DATE DU PAIEMENT                       -->
+                    <!-- ====================================== -->
+
+                    <div class="paiement-champ">
+
+                        <label for="datePaiement">
+                            Date du paiement *
+                        </label>
+
+                        <input
+                            type="date"
+                            id="datePaiement"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- MODES DE PAIEMENT                      -->
+                    <!-- ====================================== -->
+
+                    <fieldset class="paiement-mode">
+
+                        <legend>Mode de paiement *</legend>
+
+                        <div class="paiement-options">
+
+                            <!-- Paiement en espèces -->
+                            <label class="paiement-option">
+
+                                <input
+                                    type="radio"
+                                    name="modePaiement"
+                                    value="Espèces"
+                                    checked
+                                    required
+                                >
+
+                                <span>💵 Espèces</span>
+
+                            </label>
+
+                            <!-- Paiement par chèque -->
+                            <label class="paiement-option">
+
+                                <input
+                                    type="radio"
+                                    name="modePaiement"
+                                    value="Chèque"
+                                    required
+                                >
+
+                                <span>🧾 Chèque</span>
+
+                            </label>
+
+                            <!-- Paiement par virement -->
+                            <label class="paiement-option">
+
+                                <input
+                                    type="radio"
+                                    name="modePaiement"
+                                    value="Virement bancaire"
+                                    required
+                                >
+
+                                <span>🏦 Virement bancaire</span>
+
+                            </label>
+
+                        </div>
+
+                    </fieldset>
+
+                    <!-- Information sur les champs obligatoires -->
+                    <p class="paiement-information">
+
+                        * Champs obligatoires
+
+                    </p>
+
+                    <!-- ====================================== -->
+                    <!-- BOUTONS DU FORMULAIRE                  -->
+                    <!-- ====================================== -->
+
+                    <div class="paiement-actions">
+
+                        <!-- Bouton d'enregistrement -->
+                        <button
+                            type="submit"
+                            class="paiement-bouton"
+                        >
+
+                            <svg width="20" height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true">
+
+                                <path d="M20 6L9 17l-5-5"/>
+
+                            </svg>
+
+                            Enregistrer le paiement
+
+                        </button>
+
+                        <!-- Bouton de réinitialisation -->
+                        <button
+                            type="button"
+                            id="btnReinitialiser"
+                            class="paiement-reinitialiser"
+                        >
+
+                            <svg width="20" height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true">
+
+                                <path d="M3 12a9 9 0 1 1 9 9"/>
+                                <path d="M3 4v8h8"/>
+
+                            </svg>
+
+                            Réinitialiser
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- ====================================== -->
+            <!-- 2. SITUATION PAR ÉLÈVE                  -->
+            <!-- ====================================== -->
+
+            <h3>Situation par élève</h3>
+
+            <div class="tw">
+                <table id="sit"></table>
+            </div>
+
+            <!-- ====================================== -->
+            <!-- 3. HISTORIQUE DES PAIEMENTS             -->
+            <!-- ====================================== -->
+
+            <h3>Historique</h3>
+
+            <div class="tw">
+                <table id="tb3"></table>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Importation des fichiers JavaScript -->
+    <script src="../js/auth.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="../js/paiements.js"></script>
+
+</body>
+
+</html>
+=======
 <div class="top" id="top"></div>
 <nav id="nav"></nav>
 <main>
-<div class="box">
-  <h2>Paiements des frais de scolarité</h2>
-  <form id="f3">
-    <select id="e3" required></select>
-    <select id="m3"><option>Septembre</option><option>Octobre</option><option>Novembre</option><option>Décembre</option><option>Janvier</option><option>Février</option><option>Mars</option><option>Avril</option><option>Mai</option><option>Juin</option></select>
-    <input id="v3" type="number" min="1" placeholder="Montant (DT)" required>
-    <button>Enregistrer</button>
-  </form>
-  <h3>Situation par élève</h3>
-  <div class="tw"><table id="sit"></table></div>
-  <h3>Historique</h3>
-  <div class="tw"><table id="tb3"></table></div>
-</div>
+
+  <!-- Statistiques -->
+  <div class="stats">
+    <div class="stat"><b id="ps1">0 DT</b><span>Total encaissé</span></div>
+    <div class="stat"><b id="ps2">0 DT</b><span>Total attendu (10 mois)</span></div>
+    <div class="stat"><b id="ps3">0 DT</b><span>Reste à encaisser</span></div>
+    <div class="stat"><b id="ps4">0 %</b><span>Taux de recouvrement</span></div>
+  </div>
+
+  <!-- Formulaire -->
+  <div class="box">
+    <h2>Enregistrer un paiement</h2>
+    <form id="f3" novalidate>
+      <select id="e3" required aria-label="Élève"></select>
+      <select id="m3" aria-label="Mois">
+        <option>Septembre</option><option>Octobre</option><option>Novembre</option>
+        <option>Décembre</option><option>Janvier</option><option>Février</option>
+        <option>Mars</option><option>Avril</option><option>Mai</option><option>Juin</option>
+      </select>
+      <input id="v3" type="number" min="0.5" step="0.5" placeholder="Montant (DT)" required aria-label="Montant">
+      <input id="d3" type="date" required aria-label="Date du paiement">
+      <select id="md3" aria-label="Mode de paiement">
+        <option>Espèces</option><option>Chèque</option><option>Virement</option>
+      </select>
+      <button>Enregistrer</button>
+    </form>
+    <div class="msg" id="msg3" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Situation par élève -->
+  <div class="box" style="margin-top:14px">
+    <h2>Situation par élève</h2>
+    <div class="tw"><table id="sit"></table></div>
+    <div class="legend">
+      <span><i class="mc m-ok"></i> Payé</span>
+      <span><i class="mc m-part"></i> Partiel</span>
+      <span><i class="mc m-no"></i> Non payé</span>
+    </div>
+  </div>
+
+  <!-- Historique -->
+  <div class="box" style="margin-top:14px">
+    <h2>Historique des paiements</h2>
+    <div class="toolbar">
+      <select id="fs" aria-label="Filtrer par élève"></select>
+      <select id="fm" aria-label="Filtrer par mois"></select>
+      <button type="button" class="btn-sm" id="exp">⬇ Exporter CSV</button>
+    </div>
+    <div class="tw"><table id="tb3"></table></div>
+  </div>
+
 </main>
 <script src="../js/auth.js"></script>
 <script src="../js/data.js"></script>
 <script src="../js/paiements.js"></script>
 </body>
 </html>
+feature/paiement
