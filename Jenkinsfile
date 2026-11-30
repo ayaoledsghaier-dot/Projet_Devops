@@ -5,25 +5,30 @@ pipeline {
         timestamps()
         disableConcurrentBuilds()
         skipDefaultCheckout()
+        timeout(time: 15, unit: 'MINUTES')
     }
 
     environment {
         IMAGE = 'edugest-auth'
-        // Si c'est un tag, on prend le tag, sinon build-XXX
-        TAG = "${env.TAG_NAME ?: "build-${BUILD_NUMBER}"}"
-        CONTAINER = "edugest-auth-${TAG}-${BUILD_NUMBER}"
+        // Version fixée sur v1.0.0
+        // Si Jenkins build le tag v1.0.0 -> TAG = v1.0.0
+        // Si Jenkins build la branche -> TAG = v1.0.0 aussi pour ce test
+        TAG = "${env.TAG_NAME ?: "v1.0.0"}"
+        CONTAINER = "edugest-auth-v1-0-0-${BUILD_NUMBER}"
         PORT = '8087'
         BASE_URL = 'http://localhost:8087'
-        VERSION = "${env.TAG_NAME ?: "dev-${BUILD_NUMBER}"}"
+        VERSION = "${env.TAG_NAME ?: "v1.0.0"}"
     }
 
     stages {
-        stage('Checkout Tag') {
+        stage('Checkout Tag v1.0.0') {
             steps {
                 checkout scm
                 echo "Build versionne : ${env.TAG_NAME}"
                 echo "Version : ${VERSION}"
-                bat 'git describe --tags --always'
+                echo "Tag attendu : v1.0.0"
+                echo "Branche : ${env.BRANCH_NAME}"
+                bat 'git rev-parse --short HEAD'
             }
         }
 
@@ -32,6 +37,7 @@ pipeline {
                 bat '''
                     @echo off
                     docker --version
+                    if errorlevel 1 exit /b 1
                     if not exist index.html exit /b 1
                     if not exist Dockerfile exit /b 1
                     if exist artifacts rmdir /s /q artifacts
@@ -41,51 +47,78 @@ pipeline {
             }
         }
 
-        stage('Build Versionne') {
+        stage('Build Versionne v1.0.0') {
             steps {
-                // On build 2 tags en meme temps : v1.0.0 et latest
-                bat 'docker build -t %IMAGE%:%TAG% -t %IMAGE%:latest .'
-                bat 'docker images %IMAGE%:%TAG%'
+                // On build v1.0.0 et latest en meme temps
+                bat 'docker build -t %IMAGE%:v1.0.0 -t %IMAGE%:latest .'
+                bat 'docker images %IMAGE%:v1.0.0'
             }
         }
 
         stage('Run Docker') {
             steps {
-                bat 'docker run -d --name %CONTAINER% -p %PORT%:80 %IMAGE%:%TAG%'
+                bat 'docker run -d --name %CONTAINER% -p %PORT%:80 %IMAGE%:v1.0.0'
             }
         }
 
-        stage('Smoke Test') {
+        stage('Smoke Test v1.0.0') {
             steps {
                 powershell '''
+                    $ErrorActionPreference = "Stop"
                     $baseUrl = $env:BASE_URL
                     $report = "artifacts/smoke-result.txt"
-                    "SMOKE TEST - VERSION $env:VERSION" | Out-File $report
-                    Start-Sleep -Seconds 3
+                    "SMOKE TEST - VERSION v1.0.0" | Out-File $report
+                    "Image : edugest-auth:v1.0.0" | Add-Content $report
+                    "Build : $env:BUILD_NUMBER" | Add-Content $report
+
+                    # Attente Nginx
+                    for ($i=0; $i -lt 10; $i++) {
+                        try {
+                            $null = Invoke-WebRequest -Uri $baseUrl -UseBasicParsing -TimeoutSec 3
+                            break
+                        } catch { Start-Sleep -Seconds 2 }
+                    }
+
                     try {
                         $r = Invoke-WebRequest -Uri "$baseUrl/index.html" -UseBasicParsing -TimeoutSec 10
-                        if ($r.StatusCode -eq 200) { "[PASS] index.html - Version $env:VERSION" | Add-Content $report }
-                    } catch { "[FAIL] index.html" | Add-Content $report; exit 1 }
+                        if ($r.StatusCode -eq 200) {
+                            "[PASS] index.html - Version v1.0.0" | Add-Content $report
+                            Write-Host "[PASS] index.html"
+                        }
+                    } catch {
+                        "[FAIL] index.html" | Add-Content $report
+                        exit 1
+                    }
+
                     try {
                         $r2 = Invoke-WebRequest -Uri "$baseUrl/register.html" -UseBasicParsing -TimeoutSec 10
-                        if ($r2.StatusCode -eq 200) { "[PASS] register.html" | Add-Content $report }
-                    } catch { "[FAIL] register.html" | Add-Content $report; exit 1 }
-                    "[PASS] SMOKE TEST VERSION $env:VERSION" | Add-Content $report
+                        if ($r2.StatusCode -eq 200) {
+                            "[PASS] register.html - Version v1.0.0" | Add-Content $report
+                            Write-Host "[PASS] register.html"
+                        }
+                    } catch {
+                        "[FAIL] register.html" | Add-Content $report
+                        exit 1
+                    }
+
+                    "[PASS] SMOKE TEST VERSION v1.0.0" | Add-Content $report
+                    Write-Host "SMOKE TEST VERSION v1.0.0 : PASSED"
                 '''
             }
         }
 
-        stage('Archivage Artefacts - Release') {
+        stage('Archivage Artefacts - Release v1.0.0') {
             steps {
                 bat '''
-                    echo Version: %VERSION% > artifacts\\release\\version.txt
-                    echo Tag Git: %TAG% >> artifacts\\release\\version.txt
-                    echo Image: %IMAGE%:%TAG% >> artifacts\\release\\version.txt
+                    echo Version: v1.0.0 > artifacts\\release\\version.txt
+                    echo Tag Git: v1.0.0 >> artifacts\\release\\version.txt
+                    echo Image: %IMAGE%:v1.0.0 >> artifacts\\release\\version.txt
                     echo Build: %BUILD_NUMBER% >> artifacts\\release\\version.txt
+                    echo Branche: %BRANCH_NAME% >> artifacts\\release\\version.txt
                     echo Date: %DATE% %TIME% >> artifacts\\release\\version.txt
                     echo Build: %BUILD_NUMBER% > artifacts\\pipeline-report.txt
-                    echo Image: %IMAGE%:%TAG% >> artifacts\\pipeline-report.txt
-                    echo Version: %VERSION% >> artifacts\\pipeline-report.txt
+                    echo Image: %IMAGE%:v1.0.0 >> artifacts\\pipeline-report.txt
+                    echo Version: v1.0.0 >> artifacts\\pipeline-report.txt
                     echo Status: SUCCESS >> artifacts\\pipeline-report.txt
                 '''
             }
@@ -95,10 +128,14 @@ pipeline {
     post {
         always {
             bat 'docker rm -f %CONTAINER% 2>nul || exit /b 0'
-            // ICI C'EST L'ARCHIVAGE
+            // ARCHIVAGE DES ARTEFACTS
             archiveArtifacts artifacts: 'artifacts/**', allowEmptyArchive: true, fingerprint: true
         }
-        success { echo "BUILD VERSIONNE ${VERSION} : SUCCESS" }
-        failure { echo "BUILD VERSIONNE ${VERSION} : FAILURE" }
+        success {
+            echo "BUILD VERSIONNE v1.0.0 : SUCCESS"
+        }
+        failure {
+            echo "BUILD VERSIONNE v1.0.0 : FAILURE"
+        }
     }
 }
