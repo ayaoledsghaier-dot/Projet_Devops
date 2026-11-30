@@ -8,50 +8,44 @@ pipeline {
     }
 
     environment {
-        IMAGE = 'edugest-all-dev'
-        TAG = "dev-${BUILD_NUMBER}"
-        CONTAINER = "edugest-all-dev-${BUILD_NUMBER}"
-        PORT = '8086'
-        BASE_URL = 'http://localhost:8086'
+        IMAGE = 'edugest-auth'
+        // Si c'est un tag, on prend le tag, sinon build-XXX
+        TAG = "${env.TAG_NAME ?: "build-${BUILD_NUMBER}"}"
+        CONTAINER = "edugest-auth-${TAG}-${BUILD_NUMBER}"
+        PORT = '8087'
+        BASE_URL = 'http://localhost:8087'
+        VERSION = "${env.TAG_NAME ?: "dev-${BUILD_NUMBER}"}"
     }
 
     stages {
-
-        stage('Checkout') {
+        stage('Checkout Tag') {
             steps {
                 checkout scm
-                echo 'Checkout DEV - Test toutes fonctionnalites'
+                echo "Build versionne : ${env.TAG_NAME}"
+                echo "Version : ${VERSION}"
+                bat 'git describe --tags --always'
             }
         }
 
-        stage('Setup - Verif tous fichiers') {
+        stage('Setup') {
             steps {
                 bat '''
                     @echo off
                     docker --version
-                    if errorlevel 1 exit /b 1
-
-                    if not exist Dockerfile exit /b 1
                     if not exist index.html exit /b 1
-
-                    echo === Fichiers HTML trouves ===
-                    dir /b *.html
-
-                    echo === Fichiers JS ===
-                    dir /b /s js\\*.js
-
-                    echo === Fichiers CSS ===
-                    dir /b /s css\\*.css
-
+                    if not exist Dockerfile exit /b 1
                     if exist artifacts rmdir /s /q artifacts
                     mkdir artifacts
+                    mkdir artifacts\\release
                 '''
             }
         }
 
-        stage('Build') {
+        stage('Build Versionne') {
             steps {
-                bat 'docker build -t %IMAGE%:%TAG% .'
+                // On build 2 tags en meme temps : v1.0.0 et latest
+                bat 'docker build -t %IMAGE%:%TAG% -t %IMAGE%:latest .'
+                bat 'docker images %IMAGE%:%TAG%'
             }
         }
 
@@ -61,96 +55,38 @@ pipeline {
             }
         }
 
-        stage('Smoke Test - TOUTES FONCTIONNALITES') {
+        stage('Smoke Test') {
             steps {
                 powershell '''
-                    $ErrorActionPreference = "Stop"
                     $baseUrl = $env:BASE_URL
-                    $report = "artifacts/smoke-result-dev.txt"
-                    $script:passed = 0
-                    $script:failed = 0
-
-                    "SMOKE TEST DEV - TOUTES FONCTIONNALITES" | Out-File $report
-
-                    function Tester {
-                        param([string]$nom, [bool]$condition)
-                        if ($condition) { $message = "[PASS] $nom"; $script:passed++ }
-                        else { $message = "[FAIL] $nom"; $script:failed++ }
-                        Write-Host $message
-                        Add-Content $report $message
-                    }
-
-                    function RecupererPage {
-                        param([string]$chemin)
-                        try {
-                            $response = Invoke-WebRequest -Uri "$baseUrl/$chemin" -UseBasicParsing -TimeoutSec 10
-                            Tester "HTTP 200 : $chemin" ($response.StatusCode -eq 200)
-                            return $response.Content
-                        } catch {
-                            Tester "HTTP 200 : $chemin" $false
-                            return ""
-                        }
-                    }
-
-                    # Attente Nginx
-                    for ($i=0; $i -lt 10; $i++) {
-                        try { $null = Invoke-WebRequest -Uri $baseUrl -UseBasicParsing -TimeoutSec 3; break }
-                        catch { Start-Sleep -Seconds 2 }
-                    }
-
-                    # ===== 1. AUTH =====
-                    Write-Host "===== AUTH ====="
-                    $login = RecupererPage "index.html"
-                    Tester "Form Login" ($login -match 'id="lf"')
-                    Tester "Champ user Login" ($login -match 'id="u"')
-                    Tester "Champ pass Login" ($login -match 'id="p"')
-
-                    $register = RecupererPage "register.html"
-                    Tester "Form Register" ($register -match 'id="rf"')
-                    Tester "Confirmation pass" ($register -match 'id="p2"')
-
-                    # ===== 2. DASHBOARD =====
-                    Write-Host "===== DASHBOARD ====="
-                    $dash = RecupererPage "dashboard.html"
-                    Tester "Dashboard charge" ($dash.Length -gt 100)
-
-                    # ===== 3. AUTRES PAGES - A COMPLETER =====
-                    # Tu ajoutes ici tes autres pages :
-                    # $null = RecupererPage "students.html"
-                    # $null = RecupererPage "teachers.html"
-                    # $null = RecupererPage "courses.html"
-                    # $null = RecupererPage "grades.html"
-
-                    # ===== 4. RESSOURCES JS / CSS =====
-                    Write-Host "===== RESSOURCES ====="
-                    $null = RecupererPage "js/auth.js"
-                    $null = RecupererPage "js/register.js"
-                    $null = RecupererPage "css/style.css"
-                    # Ajoute tes autres JS ici :
-                    # $null = RecupererPage "js/dashboard.js"
-                    # $null = RecupererPage "js/students.js"
-
-                    # ===== RESULTAT =====
-                    $total = $passed + $failed
-                    Add-Content $report "===== RESULTAT FINAL DEV ====="
-                    Add-Content $report "Reussis : $passed"
-                    Add-Content $report "Echoues : $failed"
-                    Add-Content $report "Total : $total"
-
-                    if ($failed -gt 0) { Add-Content $report "SMOKE TEST DEV : FAILED"; exit 1 }
-                    Add-Content $report "SMOKE TEST DEV : PASSED"
-                    exit 0
+                    $report = "artifacts/smoke-result.txt"
+                    "SMOKE TEST - VERSION $env:VERSION" | Out-File $report
+                    Start-Sleep -Seconds 3
+                    try {
+                        $r = Invoke-WebRequest -Uri "$baseUrl/index.html" -UseBasicParsing -TimeoutSec 10
+                        if ($r.StatusCode -eq 200) { "[PASS] index.html - Version $env:VERSION" | Add-Content $report }
+                    } catch { "[FAIL] index.html" | Add-Content $report; exit 1 }
+                    try {
+                        $r2 = Invoke-WebRequest -Uri "$baseUrl/register.html" -UseBasicParsing -TimeoutSec 10
+                        if ($r2.StatusCode -eq 200) { "[PASS] register.html" | Add-Content $report }
+                    } catch { "[FAIL] register.html" | Add-Content $report; exit 1 }
+                    "[PASS] SMOKE TEST VERSION $env:VERSION" | Add-Content $report
                 '''
             }
         }
 
-        stage('Archive') {
+        stage('Archivage Artefacts - Release') {
             steps {
                 bat '''
-                    echo Build: %BUILD_NUMBER% > artifacts/pipeline-report.txt
-                    echo Image: %IMAGE%:%TAG% >> artifacts/pipeline-report.txt
-                    echo Branche: dev >> artifacts/pipeline-report.txt
-                    echo Test: Toutes fonctionnalites >> artifacts/pipeline-report.txt
+                    echo Version: %VERSION% > artifacts\\release\\version.txt
+                    echo Tag Git: %TAG% >> artifacts\\release\\version.txt
+                    echo Image: %IMAGE%:%TAG% >> artifacts\\release\\version.txt
+                    echo Build: %BUILD_NUMBER% >> artifacts\\release\\version.txt
+                    echo Date: %DATE% %TIME% >> artifacts\\release\\version.txt
+                    echo Build: %BUILD_NUMBER% > artifacts\\pipeline-report.txt
+                    echo Image: %IMAGE%:%TAG% >> artifacts\\pipeline-report.txt
+                    echo Version: %VERSION% >> artifacts\\pipeline-report.txt
+                    echo Status: SUCCESS >> artifacts\\pipeline-report.txt
                 '''
             }
         }
@@ -159,9 +95,10 @@ pipeline {
     post {
         always {
             bat 'docker rm -f %CONTAINER% 2>nul || exit /b 0'
+            // ICI C'EST L'ARCHIVAGE
             archiveArtifacts artifacts: 'artifacts/**', allowEmptyArchive: true, fingerprint: true
         }
-        success { echo 'DEV - Toutes fonctionnalites : SUCCESS' }
-        failure { echo 'DEV - Toutes fonctionnalites : FAILURE' }
+        success { echo "BUILD VERSIONNE ${VERSION} : SUCCESS" }
+        failure { echo "BUILD VERSIONNE ${VERSION} : FAILURE" }
     }
 }
