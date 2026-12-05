@@ -114,21 +114,12 @@ pipeline {
                     $dash = RecupererPage "dashboard.html"
                     Tester "Dashboard charge" ($dash.Length -gt 100)
 
-                    # ===== 3. AUTRES PAGES - A COMPLETER =====
-                    # Tu ajoutes ici tes autres pages :
-                    # $null = RecupererPage "students.html"
-                    # $null = RecupererPage "teachers.html"
-                    # $null = RecupererPage "courses.html"
-                    # $null = RecupererPage "grades.html"
-
-                    # ===== 4. RESSOURCES JS / CSS =====
-                    Write-Host "===== RESSOURCES ====="
-                    $null = RecupererPage "js/auth.js"
-                    $null = RecupererPage "js/register.js"
-                    $null = RecupererPage "css/style.css"
-                    # Ajoute tes autres JS ici :
-                    # $null = RecupererPage "js/dashboard.js"
-                    # $null = RecupererPage "js/students.js"
+                    # ===== 3. AUTRES PAGES - FONCTIONNALITES =====
+                    Write-Host "===== PAGES FONCTIONNALITES ====="
+                    $null = RecupererPage "eleves.html"
+                    $null = RecupererPage "absences.html"
+                    $null = RecupererPage "notes.html"
+                    $null = RecupererPage "paiements.html"
 
                     # ===== RESULTAT =====
                     $total = $passed + $failed
@@ -151,6 +142,22 @@ pipeline {
                     echo Image: %IMAGE%:%TAG% >> artifacts/pipeline-report.txt
                     echo Branche: dev >> artifacts/pipeline-report.txt
                     echo Test: Toutes fonctionnalites >> artifacts/pipeline-report.txt
+                '''
+            }
+        }
+
+        stage('Cleanup') {
+            steps {
+                echo 'Cleanup - Nettoyage conteneur et image de test'
+                bat '''
+                    @echo off
+                    echo Suppression du conteneur de test...
+                    docker rm -f %CONTAINER% 2>nul || echo Conteneur deja supprime
+
+                    echo Suppression de l image de test...
+                    docker rmi %IMAGE%:%TAG% 2>nul || echo Image deja supprimee
+
+                    echo Nettoyage termine - PC propre pour prochain build
                 '''
             }
         }
