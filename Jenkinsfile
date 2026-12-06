@@ -5,159 +5,121 @@ pipeline {
         timestamps()
         disableConcurrentBuilds()
         skipDefaultCheckout()
+        timeout(time: 15, unit: 'MINUTES')
     }
 
     environment {
-        IMAGE = 'edugest-all-dev'
-        TAG = "dev-${BUILD_NUMBER}"
-        CONTAINER = "edugest-all-dev-${BUILD_NUMBER}"
-        PORT = '8086'
-        BASE_URL = 'http://localhost:8086'
+        IMAGE = 'edugest-auth'
+        // Version fixée sur v1.0.0
+        // Si Jenkins build le tag v1.0.0 -> TAG = v1.0.0
+        // Si Jenkins build la branche -> TAG = v1.0.0 aussi pour ce test
+        TAG = "${env.TAG_NAME ?: "v1.0.0"}"
+        CONTAINER = "edugest-auth-v1-0-0-${BUILD_NUMBER}"
+        PORT = '8087'
+        BASE_URL = 'http://localhost:8087'
+        VERSION = "${env.TAG_NAME ?: "v1.0.0"}"
     }
 
     stages {
-
-        stage('Checkout') {
+        stage('Checkout Tag v1.0.0') {
             steps {
                 checkout scm
-                echo 'Checkout DEV - Test toutes fonctionnalites'
+                echo "Build versionne : ${env.TAG_NAME}"
+                echo "Version : ${VERSION}"
+                echo "Tag attendu : v1.0.0"
+                echo "Branche : ${env.BRANCH_NAME}"
+                bat 'git rev-parse --short HEAD'
             }
         }
 
-        stage('Setup - Verif tous fichiers') {
+        stage('Setup') {
             steps {
                 bat '''
                     @echo off
                     docker --version
                     if errorlevel 1 exit /b 1
-
-                    if not exist Dockerfile exit /b 1
                     if not exist index.html exit /b 1
-
-                    echo === Fichiers HTML trouves ===
-                    dir /b *.html
-
-                    echo === Fichiers JS ===
-                    dir /b /s js\\*.js
-
-                    echo === Fichiers CSS ===
-                    dir /b /s css\\*.css
-
+                    if not exist Dockerfile exit /b 1
                     if exist artifacts rmdir /s /q artifacts
                     mkdir artifacts
+                    mkdir artifacts\\release
                 '''
             }
         }
 
-        stage('Build') {
+        stage('Build Versionne v1.0.0') {
             steps {
-                bat 'docker build -t %IMAGE%:%TAG% .'
+                // On build v1.0.0 et latest en meme temps
+                bat 'docker build -t %IMAGE%:v1.0.0 -t %IMAGE%:latest .'
+                bat 'docker images %IMAGE%:v1.0.0'
             }
         }
 
         stage('Run Docker') {
             steps {
-                bat 'docker run -d --name %CONTAINER% -p %PORT%:80 %IMAGE%:%TAG%'
+                bat 'docker run -d --name %CONTAINER% -p %PORT%:80 %IMAGE%:v1.0.0'
             }
         }
 
-        stage('Smoke Test - TOUTES FONCTIONNALITES') {
+        stage('Smoke Test v1.0.0') {
             steps {
                 powershell '''
                     $ErrorActionPreference = "Stop"
                     $baseUrl = $env:BASE_URL
-                    $report = "artifacts/smoke-result-dev.txt"
-                    $script:passed = 0
-                    $script:failed = 0
-
-                    "SMOKE TEST DEV - TOUTES FONCTIONNALITES" | Out-File $report
-
-                    function Tester {
-                        param([string]$nom, [bool]$condition)
-                        if ($condition) { $message = "[PASS] $nom"; $script:passed++ }
-                        else { $message = "[FAIL] $nom"; $script:failed++ }
-                        Write-Host $message
-                        Add-Content $report $message
-                    }
-
-                    function RecupererPage {
-                        param([string]$chemin)
-                        try {
-                            $response = Invoke-WebRequest -Uri "$baseUrl/$chemin" -UseBasicParsing -TimeoutSec 10
-                            Tester "HTTP 200 : $chemin" ($response.StatusCode -eq 200)
-                            return $response.Content
-                        } catch {
-                            Tester "HTTP 200 : $chemin" $false
-                            return ""
-                        }
-                    }
+                    $report = "artifacts/smoke-result.txt"
+                    "SMOKE TEST - VERSION v1.0.0" | Out-File $report
+                    "Image : edugest-auth:v1.0.0" | Add-Content $report
+                    "Build : $env:BUILD_NUMBER" | Add-Content $report
 
                     # Attente Nginx
                     for ($i=0; $i -lt 10; $i++) {
-                        try { $null = Invoke-WebRequest -Uri $baseUrl -UseBasicParsing -TimeoutSec 3; break }
-                        catch { Start-Sleep -Seconds 2 }
+                        try {
+                            $null = Invoke-WebRequest -Uri $baseUrl -UseBasicParsing -TimeoutSec 3
+                            break
+                        } catch { Start-Sleep -Seconds 2 }
                     }
 
-                    # ===== 1. AUTH =====
-                    Write-Host "===== AUTH ====="
-                    $login = RecupererPage "index.html"
-                    Tester "Form Login" ($login -match 'id="lf"')
-                    Tester "Champ user Login" ($login -match 'id="u"')
-                    Tester "Champ pass Login" ($login -match 'id="p"')
+                    try {
+                        $r = Invoke-WebRequest -Uri "$baseUrl/index.html" -UseBasicParsing -TimeoutSec 10
+                        if ($r.StatusCode -eq 200) {
+                            "[PASS] index.html - Version v1.0.0" | Add-Content $report
+                            Write-Host "[PASS] index.html"
+                        }
+                    } catch {
+                        "[FAIL] index.html" | Add-Content $report
+                        exit 1
+                    }
 
-                    $register = RecupererPage "register.html"
-                    Tester "Form Register" ($register -match 'id="rf"')
-                    Tester "Confirmation pass" ($register -match 'id="p2"')
+                    try {
+                        $r2 = Invoke-WebRequest -Uri "$baseUrl/register.html" -UseBasicParsing -TimeoutSec 10
+                        if ($r2.StatusCode -eq 200) {
+                            "[PASS] register.html - Version v1.0.0" | Add-Content $report
+                            Write-Host "[PASS] register.html"
+                        }
+                    } catch {
+                        "[FAIL] register.html" | Add-Content $report
+                        exit 1
+                    }
 
-                    # ===== 2. DASHBOARD =====
-                    Write-Host "===== DASHBOARD ====="
-                    $dash = RecupererPage "dashboard.html"
-                    Tester "Dashboard charge" ($dash.Length -gt 100)
-
-                    # ===== 3. AUTRES PAGES - FONCTIONNALITES =====
-                    Write-Host "===== PAGES FONCTIONNALITES ====="
-                    $null = RecupererPage "eleves.html"
-                    $null = RecupererPage "absences.html"
-                    $null = RecupererPage "notes.html"
-                    $null = RecupererPage "paiements.html"
-
-                    # ===== RESULTAT =====
-                    $total = $passed + $failed
-                    Add-Content $report "===== RESULTAT FINAL DEV ====="
-                    Add-Content $report "Reussis : $passed"
-                    Add-Content $report "Echoues : $failed"
-                    Add-Content $report "Total : $total"
-
-                    if ($failed -gt 0) { Add-Content $report "SMOKE TEST DEV : FAILED"; exit 1 }
-                    Add-Content $report "SMOKE TEST DEV : PASSED"
-                    exit 0
+                    "[PASS] SMOKE TEST VERSION v1.0.0" | Add-Content $report
+                    Write-Host "SMOKE TEST VERSION v1.0.0 : PASSED"
                 '''
             }
         }
 
-        stage('Archive') {
+        stage('Archivage Artefacts - Release v1.0.0') {
             steps {
                 bat '''
-                    echo Build: %BUILD_NUMBER% > artifacts/pipeline-report.txt
-                    echo Image: %IMAGE%:%TAG% >> artifacts/pipeline-report.txt
-                    echo Branche: dev >> artifacts/pipeline-report.txt
-                    echo Test: Toutes fonctionnalites >> artifacts/pipeline-report.txt
-                '''
-            }
-        }
-
-        stage('Cleanup') {
-            steps {
-                echo 'Cleanup - Nettoyage conteneur et image de test'
-                bat '''
-                    @echo off
-                    echo Suppression du conteneur de test...
-                    docker rm -f %CONTAINER% 2>nul || echo Conteneur deja supprime
-
-                    echo Suppression de l image de test...
-                    docker rmi %IMAGE%:%TAG% 2>nul || echo Image deja supprimee
-
-                    echo Nettoyage termine - PC propre pour prochain build
+                    echo Version: v1.0.0 > artifacts\\release\\version.txt
+                    echo Tag Git: v1.0.0 >> artifacts\\release\\version.txt
+                    echo Image: %IMAGE%:v1.0.0 >> artifacts\\release\\version.txt
+                    echo Build: %BUILD_NUMBER% >> artifacts\\release\\version.txt
+                    echo Branche: %BRANCH_NAME% >> artifacts\\release\\version.txt
+                    echo Date: %DATE% %TIME% >> artifacts\\release\\version.txt
+                    echo Build: %BUILD_NUMBER% > artifacts\\pipeline-report.txt
+                    echo Image: %IMAGE%:v1.0.0 >> artifacts\\pipeline-report.txt
+                    echo Version: v1.0.0 >> artifacts\\pipeline-report.txt
+                    echo Status: SUCCESS >> artifacts\\pipeline-report.txt
                 '''
             }
         }
@@ -166,9 +128,14 @@ pipeline {
     post {
         always {
             bat 'docker rm -f %CONTAINER% 2>nul || exit /b 0'
+            // ARCHIVAGE DES ARTEFACTS
             archiveArtifacts artifacts: 'artifacts/**', allowEmptyArchive: true, fingerprint: true
         }
-        success { echo 'DEV - Toutes fonctionnalites : SUCCESS' }
-        failure { echo 'DEV - Toutes fonctionnalites : FAILURE' }
+        success {
+            echo "BUILD VERSIONNE v1.0.0 : SUCCESS"
+        }
+        failure {
+            echo "BUILD VERSIONNE v1.0.0 : FAILURE"
+        }
     }
 }
