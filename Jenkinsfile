@@ -9,6 +9,7 @@ pipeline {
     }
 
     environment {
+        PATH = "C:\\Users\\ASUS LAPTOP\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
         IMAGE = 'docker.io/ayasghier/edugest-versionne'
         TAG = "${env.TAG_NAME ?: "v1.0.0"}"
         CONTAINER = "edugest-v1-0-0-${BUILD_NUMBER}"
@@ -67,14 +68,12 @@ pipeline {
                     "SMOKE TEST - VERSION v1.0.0" | Out-File $report
                     "Image : %IMAGE%:v1.0.0" | Add-Content $report
                     "Build : $env:BUILD_NUMBER" | Add-Content $report
-
                     for ($i=0; $i -lt 10; $i++) {
                         try {
                             $null = Invoke-WebRequest -Uri $baseUrl -UseBasicParsing -TimeoutSec 3
                             break
                         } catch { Start-Sleep -Seconds 2 }
                     }
-
                     try {
                         $r = Invoke-WebRequest -Uri "$baseUrl/index.html" -UseBasicParsing -TimeoutSec 10
                         if ($r.StatusCode -eq 200) {
@@ -85,7 +84,6 @@ pipeline {
                         "[FAIL] index.html" | Add-Content $report
                         exit 1
                     }
-
                     try {
                         $r2 = Invoke-WebRequest -Uri "$baseUrl/register.html" -UseBasicParsing -TimeoutSec 10
                         if ($r2.StatusCode -eq 200) {
@@ -96,7 +94,6 @@ pipeline {
                         "[FAIL] register.html" | Add-Content $report
                         exit 1
                     }
-
                     "[PASS] SMOKE TEST VERSION v1.0.0" | Add-Content $report
                     Write-Host "SMOKE TEST VERSION v1.0.0 : PASSED"
                 '''
