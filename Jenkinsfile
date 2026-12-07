@@ -105,10 +105,10 @@ pipeline {
                     $dash = RecupererPage "dashboard.html"
                     Tester "Dashboard charge" ($dash.Length -gt 100)
                     Write-Host "===== PAGES FONCTIONNALITES ====="
-                    $null = RecupererPage "eleves.html"
-                    $null = RecupererPage "absences.html"
-                    $null = RecupererPage "notes.html"
-                    $null = RecupererPage "paiements.html"
+                    $null = RecupererPage "pages/eleves.html"
+                    $null = RecupererPage "pages/absences.html"
+                    $null = RecupererPage "pages/notes.html"
+                    $null = RecupererPage "pages/paiements.html"
                     $total = $passed + $failed
                     Add-Content $report "===== RESULTAT FINAL DEV ====="
                     Add-Content $report "Reussis : $passed"
