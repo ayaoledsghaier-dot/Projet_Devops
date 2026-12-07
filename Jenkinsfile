@@ -10,18 +10,19 @@ pipeline {
 
     environment {
         IMAGE = 'docker.io/salminezoubaidi/edugest-versionne'
-        TAG = "${env.TAG_NAME ?: "v1.0.0"}"
-        CONTAINER = "edugest-v1-0-0-${BUILD_NUMBER}"
+        TAG = "v1.0.0"
+        CONTAINER = "edugest-v1-0-0-${env.BUILD_NUMBER}"
         PORT = '8087'
         BASE_URL = 'http://localhost:8087'
-        VERSION = "${env.TAG_NAME ?: "v1.0.0"}"
+        VERSION = "v1.0.0"
+        PATH = "C:\\Users\\ASUS LAPTOP\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;${env.PATH}"
     }
 
     stages {
         stage('Checkout Tag v1.0.0') {
             steps {
                 checkout scm
-                echo "Build versionne : ${env.TAG_NAME}"
+                echo "Build versionne : v1.0.0"
                 echo "Version : ${VERSION}"
                 echo "Tag attendu : v1.0.0"
                 echo "Branche : ${env.BRANCH_NAME}"
@@ -34,6 +35,8 @@ pipeline {
                 bat '''
                     @echo off
                     docker --version
+                    if errorlevel 1 exit /b 1
+                    docker info > nul
                     if errorlevel 1 exit /b 1
                     if not exist index.html exit /b 1
                     if not exist Dockerfile exit /b 1
@@ -53,7 +56,10 @@ pipeline {
 
         stage('Run Docker') {
             steps {
-                bat 'docker run -d --name %CONTAINER% -p %PORT%:80 %IMAGE%:v1.0.0'
+                bat '''
+                    docker rm -f %CONTAINER% 2>nul
+                    docker run -d --name %CONTAINER% -p %PORT%:80 %IMAGE%:v1.0.0
+                '''
             }
         }
 
@@ -64,16 +70,14 @@ pipeline {
                     $baseUrl = $env:BASE_URL
                     $report = "artifacts/smoke-result.txt"
                     "SMOKE TEST - VERSION v1.0.0" | Out-File $report
-                    "Image : %IMAGE%:v1.0.0" | Add-Content $report
+                    "Image : $($env:IMAGE):v1.0.0" | Add-Content $report
                     "Build : $env:BUILD_NUMBER" | Add-Content $report
-
                     for ($i=0; $i -lt 10; $i++) {
                         try {
                             $null = Invoke-WebRequest -Uri $baseUrl -UseBasicParsing -TimeoutSec 3
                             break
                         } catch { Start-Sleep -Seconds 2 }
                     }
-
                     try {
                         $r = Invoke-WebRequest -Uri "$baseUrl/index.html" -UseBasicParsing -TimeoutSec 10
                         if ($r.StatusCode -eq 200) {
@@ -84,7 +88,6 @@ pipeline {
                         "[FAIL] index.html" | Add-Content $report
                         exit 1
                     }
-
                     try {
                         $r2 = Invoke-WebRequest -Uri "$baseUrl/register.html" -UseBasicParsing -TimeoutSec 10
                         if ($r2.StatusCode -eq 200) {
@@ -95,7 +98,6 @@ pipeline {
                         "[FAIL] register.html" | Add-Content $report
                         exit 1
                     }
-
                     "[PASS] SMOKE TEST VERSION v1.0.0" | Add-Content $report
                     Write-Host "SMOKE TEST VERSION v1.0.0 : PASSED"
                 '''
