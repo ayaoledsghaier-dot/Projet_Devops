@@ -9,12 +9,9 @@ pipeline {
     }
 
     environment {
-        IMAGE = 'edugest-auth'
-        // Version fixée sur v1.0.0
-        // Si Jenkins build le tag v1.0.0 -> TAG = v1.0.0
-        // Si Jenkins build la branche -> TAG = v1.0.0 aussi pour ce test
+        IMAGE = 'docker.io/salminezoubaidi/edugest-versionne'
         TAG = "${env.TAG_NAME ?: "v1.0.0"}"
-        CONTAINER = "edugest-auth-v1-0-0-${BUILD_NUMBER}"
+        CONTAINER = "edugest-v1-0-0-${BUILD_NUMBER}"
         PORT = '8087'
         BASE_URL = 'http://localhost:8087'
         VERSION = "${env.TAG_NAME ?: "v1.0.0"}"
@@ -49,7 +46,6 @@ pipeline {
 
         stage('Build Versionne v1.0.0') {
             steps {
-                // On build v1.0.0 et latest en meme temps
                 bat 'docker build -t %IMAGE%:v1.0.0 -t %IMAGE%:latest .'
                 bat 'docker images %IMAGE%:v1.0.0'
             }
@@ -68,10 +64,9 @@ pipeline {
                     $baseUrl = $env:BASE_URL
                     $report = "artifacts/smoke-result.txt"
                     "SMOKE TEST - VERSION v1.0.0" | Out-File $report
-                    "Image : edugest-auth:v1.0.0" | Add-Content $report
+                    "Image : %IMAGE%:v1.0.0" | Add-Content $report
                     "Build : $env:BUILD_NUMBER" | Add-Content $report
 
-                    # Attente Nginx
                     for ($i=0; $i -lt 10; $i++) {
                         try {
                             $null = Invoke-WebRequest -Uri $baseUrl -UseBasicParsing -TimeoutSec 3
@@ -123,12 +118,37 @@ pipeline {
                 '''
             }
         }
+
+        stage('Push Image v1.0.0') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'docker-hub-credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                    bat '''
+                        echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
+                        docker push %IMAGE%:v1.0.0
+                        docker push %IMAGE%:latest
+                        docker logout
+                    '''
+                }
+            }
+        }
+
+        stage('Cleanup') {
+            steps {
+                echo 'Cleanup - Nettoyage conteneur et image v1.0.0'
+                bat '''
+                    @echo off
+                    docker rm -f %CONTAINER% 2>nul || echo Conteneur deja supprime
+                    docker rmi %IMAGE%:v1.0.0 2>nul || echo Image v1.0.0 deja supprimee
+                    docker rmi %IMAGE%:latest 2>nul || echo Image latest deja supprimee
+                    echo Nettoyage termine - Port 8087 libre pour prochain build
+                '''
+            }
+        }
     }
 
     post {
         always {
             bat 'docker rm -f %CONTAINER% 2>nul || exit /b 0'
-            // ARCHIVAGE DES ARTEFACTS
             archiveArtifacts artifacts: 'artifacts/**', allowEmptyArchive: true, fingerprint: true
         }
         success {
