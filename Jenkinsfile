@@ -9,7 +9,7 @@ pipeline {
     }
 
     environment {
-        IMAGE = 'docker.io/salminezoubaidi/edugest-versionne'
+        IMAGE = 'docker.io/ayaoledsghaier/edugest-versionne'
         TAG = "v1.0.0"
         CONTAINER = "edugest-v1-0-0-${env.BUILD_NUMBER}"
         PORT = '8087'
