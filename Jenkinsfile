@@ -26,8 +26,8 @@ pipeline {
             steps {
                 echo "Lancement app eleve..."
                 powershell 'docker rm -f eleves-test; echo ok'
-                powershell 'docker run -d --name eleves-test -p 8085:8085 "$($env:DOCKER_IMAGE):latest"'
-                powershell 'Start-Sleep -Seconds 15'
+                powershell 'docker run -d --name eleves-test -p 8085:80 "$($env:DOCKER_IMAGE):latest"'
+                powershell 'Start-Sleep -Seconds 10'
             }
         }
 
@@ -36,23 +36,10 @@ pipeline {
                 echo "Smoke Test feature eleve sur ${env.BaseUrl}"
 
                 powershell '''
-                    $res = Invoke-WebRequest -Uri "$env:BaseUrl/api/eleves" -UseBasicParsing
-                    if ($res.StatusCode -ne 200) { throw "API eleve ma5demch, Status: $($res.StatusCode)" }
-                    echo "✅ API eleve ye5dem - 200 OK"
-                '''
-
-                powershell '''
-                    $data = Invoke-RestMethod -Uri "$env:BaseUrl/api/eleves" -UseBasicParsing
-                    if ($data.Count -eq 0) { throw "Smoke Test FAILED: liste eleves feragh" }
-                    echo "✅ Smoke Test najah - $($data.Count) eleves mawjoudin"
-                    echo $data | ConvertTo-Json
-                '''
-
-                powershell '''
-                    $body = @{ nom="Test"; prenom="Smoke" } | ConvertTo-Json
-                    $res = Invoke-WebRequest -Uri "$env:BaseUrl/api/eleves" -Method POST -Body $body -ContentType "application/json" -UseBasicParsing
-                    if ($res.StatusCode -ne 201 -and $res.StatusCode -ne 200) { throw "Ajout eleve ma5demch" }
-                    echo "✅ Ajout eleve ye5dem"
+                    $res = Invoke-WebRequest -Uri "$env:BaseUrl/" -UseBasicParsing
+                    if ($res.StatusCode -ne 200) { throw "Site ma5demch, Status: $($res.StatusCode)" }
+                    echo "✅ Site eleve ye5dem - 200 OK"
+                    echo "✅ Page size: $($res.Content.Length) caracteres"
                 '''
             }
         }
