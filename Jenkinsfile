@@ -18,7 +18,7 @@ pipeline {
         stage('Build') {
             steps {
                 echo "Build projet eleve..."
-                powershell 'docker build -t $env:DOCKER_IMAGE:latest .'
+                powershell 'docker build -t "$($env:DOCKER_IMAGE):latest" .'
             }
         }
 
@@ -26,7 +26,7 @@ pipeline {
             steps {
                 echo "Lancement app eleve..."
                 powershell 'docker rm -f eleves-test; echo ok'
-                powershell 'docker run -d --name eleves-test -p 8085:8085 $env:DOCKER_IMAGE:latest'
+                powershell 'docker run -d --name eleves-test -p 8085:8085 "$($env:DOCKER_IMAGE):latest"'
                 powershell 'Start-Sleep -Seconds 15'
             }
         }
