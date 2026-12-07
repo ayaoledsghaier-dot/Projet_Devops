@@ -1,4 +1,3 @@
-//
 pipeline {
     agent any
 
@@ -10,10 +9,11 @@ pipeline {
 
     environment {
         IMAGE = 'edugest-all-dev'
-        TAG = "dev-${BUILD_NUMBER}"
-        CONTAINER = "edugest-all-dev-${BUILD_NUMBER}"
+        TAG = "dev-${env.BUILD_NUMBER}"
+        CONTAINER = "edugest-all-dev-${env.BUILD_NUMBER}"
         PORT = '8086'
         BASE_URL = 'http://localhost:8086'
+        PATH = "C:\\Users\\ASUS LAPTOP\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;${env.PATH}"
     }
 
     stages {
@@ -31,19 +31,16 @@ pipeline {
                     @echo off
                     docker --version
                     if errorlevel 1 exit /b 1
-
+                    docker info > nul
+                    if errorlevel 1 exit /b 1
                     if not exist Dockerfile exit /b 1
                     if not exist index.html exit /b 1
-
                     echo === Fichiers HTML trouves ===
                     dir /b *.html
-
                     echo === Fichiers JS ===
                     dir /b /s js\\*.js
-
                     echo === Fichiers CSS ===
                     dir /b /s css\\*.css
-
                     if exist artifacts rmdir /s /q artifacts
                     mkdir artifacts
                 '''
@@ -58,7 +55,10 @@ pipeline {
 
         stage('Run Docker') {
             steps {
-                bat 'docker run -d --name %CONTAINER% -p %PORT%:80 %IMAGE%:%TAG%'
+                bat '''
+                    docker rm -f %CONTAINER% 2>nul
+                    docker run -d --name %CONTAINER% -p %PORT%:80 %IMAGE%:%TAG%
+                '''
             }
         }
 
@@ -70,9 +70,7 @@ pipeline {
                     $report = "artifacts/smoke-result-dev.txt"
                     $script:passed = 0
                     $script:failed = 0
-
                     "SMOKE TEST DEV - TOUTES FONCTIONNALITES" | Out-File $report
-
                     function Tester {
                         param([string]$nom, [bool]$condition)
                         if ($condition) { $message = "[PASS] $nom"; $script:passed++ }
@@ -80,7 +78,6 @@ pipeline {
                         Write-Host $message
                         Add-Content $report $message
                     }
-
                     function RecupererPage {
                         param([string]$chemin)
                         try {
@@ -92,43 +89,31 @@ pipeline {
                             return ""
                         }
                     }
-
-                    # Attente Nginx
                     for ($i=0; $i -lt 10; $i++) {
                         try { $null = Invoke-WebRequest -Uri $baseUrl -UseBasicParsing -TimeoutSec 3; break }
                         catch { Start-Sleep -Seconds 2 }
                     }
-
-                    # ===== 1. AUTH =====
                     Write-Host "===== AUTH ====="
                     $login = RecupererPage "index.html"
                     Tester "Form Login" ($login -match 'id="lf"')
                     Tester "Champ user Login" ($login -match 'id="u"')
                     Tester "Champ pass Login" ($login -match 'id="p"')
-
                     $register = RecupererPage "register.html"
                     Tester "Form Register" ($register -match 'id="rf"')
                     Tester "Confirmation pass" ($register -match 'id="p2"')
-
-                    # ===== 2. DASHBOARD =====
                     Write-Host "===== DASHBOARD ====="
                     $dash = RecupererPage "dashboard.html"
                     Tester "Dashboard charge" ($dash.Length -gt 100)
-
-                    # ===== 3. AUTRES PAGES - FONCTIONNALITES =====
                     Write-Host "===== PAGES FONCTIONNALITES ====="
                     $null = RecupererPage "eleves.html"
                     $null = RecupererPage "absences.html"
                     $null = RecupererPage "notes.html"
                     $null = RecupererPage "paiements.html"
-
-                    # ===== RESULTAT =====
                     $total = $passed + $failed
                     Add-Content $report "===== RESULTAT FINAL DEV ====="
                     Add-Content $report "Reussis : $passed"
                     Add-Content $report "Echoues : $failed"
                     Add-Content $report "Total : $total"
-
                     if ($failed -gt 0) { Add-Content $report "SMOKE TEST DEV : FAILED"; exit 1 }
                     Add-Content $report "SMOKE TEST DEV : PASSED"
                     exit 0
@@ -154,10 +139,8 @@ pipeline {
                     @echo off
                     echo Suppression du conteneur de test...
                     docker rm -f %CONTAINER% 2>nul || echo Conteneur deja supprime
-
                     echo Suppression de l image de test...
                     docker rmi %IMAGE%:%TAG% 2>nul || echo Image deja supprimee
-
                     echo Nettoyage termine - PC propre pour prochain build
                 '''
             }
