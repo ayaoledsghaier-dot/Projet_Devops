@@ -4,7 +4,7 @@ pipeline {
     environment {
         BaseUrl = "http://localhost:8085"
         DOCKER_IMAGE = "ayaoledsghaier/eleves"
-        PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
+        PATH = "C:\\Users\\ASUS LAPTOP\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;${env.PATH}"
     }
 
     stages {
