@@ -1,0 +1,16 @@
+ARG NGINX_VERSION=alpine
+
+# Etape 1 : verifier les fichiers du site
+FROM alpine:3.20 AS verify
+WORKDIR /site
+COPY index.html register.html dashboard.html ./
+COPY css/ css/
+COPY js/ js/
+COPY pages/ pages/
+RUN test -s index.html && test -s register.html && test -s dashboard.html
+
+# Etape 2 : image finale
+FROM nginx:${NGINX_VERSION}
+COPY --from=verify /site/ /usr/share/nginx/html/
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
