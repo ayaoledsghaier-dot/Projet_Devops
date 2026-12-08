@@ -24,12 +24,9 @@ pipeline {
         stage('Checkout Tag v1.0.0') {
             steps {
                 checkout scm
-
-                echo "Build versionne : ${env.TAG_NAME ?: 'v1.0.0'}"
-                echo "Version : ${VERSION}"
+                echo "Build versionne : ${VERSION}"
                 echo "Tag attendu : v1.0.0"
                 echo "Branche : ${env.BRANCH_NAME ?: 'non definie'}"
-
                 bat 'git rev-parse --short HEAD'
             }
         }
@@ -84,7 +81,7 @@ pipeline {
                     $report = "artifacts/smoke-result.txt"
 
                     "SMOKE TEST - VERSION v1.0.0" | Out-File $report
-                    "Image : $env:IMAGE`:v1.0.0" | Add-Content $report
+                    "Image : $($env:IMAGE):v1.0.0" | Add-Content $report
                     "Build : $env:BUILD_NUMBER" | Add-Content $report
 
                     # Attendre que le conteneur soit disponible
@@ -188,7 +185,7 @@ pipeline {
                     powershell '''
                         $ErrorActionPreference = "Stop"
 
-                        # Verification des variables Jenkins
+                        # Verification des identifiants Jenkins
                         if ([string]::IsNullOrWhiteSpace($env:DOCKER_USER)) {
                             throw "DOCKER_USER est vide"
                         }
@@ -199,9 +196,29 @@ pipeline {
 
                         Write-Host "Username Jenkins : OK"
                         Write-Host "Password Jenkins : OK"
+
+                        # Calcul de l'empreinte SHA256
+                        # Le token n'est jamais affiche
+                        $bytes = [System.Text.Encoding]::UTF8.GetBytes(
+                            $env:DOCKER_PASS.Trim()
+                        )
+
+                        $sha = [System.Security.Cryptography.SHA256]::Create()
+
+                        try {
+                            $hash = [BitConverter]::ToString(
+                                $sha.ComputeHash($bytes)
+                            ).Replace("-", "")
+
+                            Write-Host "Empreinte Jenkins :" $hash
+                        }
+                        finally {
+                            $sha.Dispose()
+                        }
+
                         Write-Host "Connexion a Docker Hub..."
 
-                        # Connexion Docker Hub avec transmission securisee
+                        # Connexion Docker Hub securisee
                         $psi = New-Object System.Diagnostics.ProcessStartInfo
                         $psi.FileName = "docker"
                         $psi.Arguments = "login --username `"$($env:DOCKER_USER)`" --password-stdin"
@@ -233,25 +250,28 @@ pipeline {
                         }
 
                         if ($process.ExitCode -ne 0) {
-                            throw "Echec de connexion Docker Hub. Verifier le credential Jenkins."
+                            throw "Echec de connexion Docker Hub"
                         }
 
                         Write-Host "Connexion Docker Hub reussie !"
 
                         try {
-                            # Push version v1.0.0
                             $image = $env:IMAGE
                             $tagVersion = "${image}:v1.0.0"
                             $tagLatest = "${image}:latest"
 
+                            # Push version v1.0.0
                             Write-Host "Push de v1.0.0..."
+
                             & docker push $tagVersion
 
                             if ($LASTEXITCODE -ne 0) {
                                 throw "Echec du Push v1.0.0"
                             }
 
+                            # Push latest
                             Write-Host "Push de latest..."
+
                             & docker push $tagLatest
 
                             if ($LASTEXITCODE -ne 0) {
