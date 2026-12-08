@@ -11,18 +11,18 @@ pipeline {
     environment {
         PATH = "C:\\Users\\ASUS LAPTOP\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
         IMAGE = 'docker.io/ayasghier/edugest-versionne'
-        TAG = "${env.TAG_NAME ?: "v1.0.0"}"
+        TAG = "v1.0.0"
         CONTAINER = "edugest-v1-0-0-${BUILD_NUMBER}"
         PORT = '8087'
         BASE_URL = 'http://localhost:8087'
-        VERSION = "${env.TAG_NAME ?: "v1.0.0"}"
+        VERSION = "v1.0.0"
     }
 
     stages {
         stage('Checkout Tag v1.0.0') {
             steps {
                 checkout scm
-                echo "Build versionne : ${env.TAG_NAME}"
+                echo "Build versionne : ${env.TAG}"
                 echo "Version : ${VERSION}"
                 echo "Tag attendu : v1.0.0"
                 echo "Branche : ${env.BRANCH_NAME}"
@@ -66,7 +66,7 @@ pipeline {
                     $baseUrl = $env:BASE_URL
                     $report = "artifacts/smoke-result.txt"
                     "SMOKE TEST - VERSION v1.0.0" | Out-File $report
-                    "Image : %IMAGE%:v1.0.0" | Add-Content $report
+                    "Image : $($env:IMAGE):v1.0.0" | Add-Content $report
                     "Build : $env:BUILD_NUMBER" | Add-Content $report
                     for ($i=0; $i -lt 10; $i++) {
                         try {
@@ -103,60 +103,4 @@ pipeline {
         stage('Archivage Artefacts - Release v1.0.0') {
             steps {
                 bat '''
-                    echo Version: v1.0.0 > artifacts\\release\\version.txt
-                    echo Tag Git: v1.0.0 >> artifacts\\release\\version.txt
-                    echo Image: %IMAGE%:v1.0.0 >> artifacts\\release\\version.txt
-                    echo Build: %BUILD_NUMBER% >> artifacts\\release\\version.txt
-                    echo Branche: %BRANCH_NAME% >> artifacts\\release\\version.txt
-                    echo Date: %DATE% %TIME% >> artifacts\\release\\version.txt
-                    echo Build: %BUILD_NUMBER% > artifacts\\pipeline-report.txt
-                    echo Image: %IMAGE%:v1.0.0 >> artifacts\\pipeline-report.txt
-                    echo Version: v1.0.0 >> artifacts\\pipeline-report.txt
-                    echo Status: SUCCESS >> artifacts\\pipeline-report.txt
-                '''
-            }
-        }
-
-        stage('Push Image v1.0.0') {
-            steps {
-                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
-                    bat '''
-                        echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
-                        if errorlevel 1 exit /b 1
-                        docker push %IMAGE%:v1.0.0
-                        if errorlevel 1 exit /b 1
-                        docker push %IMAGE%:latest
-                        if errorlevel 1 exit /b 1
-                        docker logout
-                    '''
-                }
-            }
-        }
-
-        stage('Cleanup') {
-            steps {
-                echo 'Cleanup - Nettoyage conteneur et image v1.0.0'
-                bat '''
-                    @echo off
-                    docker rm -f %CONTAINER% 2>nul || echo Conteneur deja supprime
-                    docker rmi %IMAGE%:v1.0.0 2>nul || echo Image v1.0.0 deja supprimee
-                    docker rmi %IMAGE%:latest 2>nul || echo Image latest deja supprimee
-                    echo Nettoyage termine - Port 8087 libre pour prochain build
-                '''
-            }
-        }
-    }
-
-    post {
-        always {
-            bat 'docker rm -f %CONTAINER% 2>nul || exit /b 0'
-            archiveArtifacts artifacts: 'artifacts/**', allowEmptyArchive: true, fingerprint: true
-        }
-        success {
-            echo "BUILD VERSIONNE v1.0.0 : SUCCESS"
-        }
-        failure {
-            echo "BUILD VERSIONNE v1.0.0 : FAILURE"
-        }
-    }
-}
+                    echo Version: v1.0.0 > artifacts\\release\\version.t
