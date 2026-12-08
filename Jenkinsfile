@@ -1,4 +1,4 @@
-
+```groovy
 pipeline {
     agent any
 
@@ -6,85 +6,140 @@ pipeline {
         timestamps()
         disableConcurrentBuilds()
         skipDefaultCheckout()
-        timeout(time: 15, unit: 'MINUTES')
+        timeout(time: 20, unit: 'MINUTES')
     }
 
     environment {
-        PATH = "C:\\Users\\ASUS LAPTOP\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
-        IMAGE = 'docker.io/ayasghier/edugest-versionne'
-        TAG = "${env.TAG_NAME ?: 'v1.0.0'}"
-        CONTAINER = "edugest-v1-0-0-${BUILD_NUMBER}"
-        PORT = '8087'
-        BASE_URL = 'http://localhost:8087'
-        VERSION = "${env.TAG_NAME ?: 'v1.0.0'}"
+        IMAGE = 'edugest-all-dev'
+        TAG = "dev-${BUILD_NUMBER}"
+        CONTAINER = "edugest-all-dev-${BUILD_NUMBER}"
+        PORT = '8086'
+        BASE_URL = 'http://localhost:8086'
     }
 
     stages {
 
-        stage('Checkout Tag v1.0.0') {
+        stage('Checkout DEV') {
             steps {
                 checkout scm
-                echo "Build versionne : ${VERSION}"
-                echo "Tag attendu : v1.0.0"
-                echo "Branche : ${env.BRANCH_NAME ?: 'non definie'}"
-                bat 'git rev-parse --short HEAD'
+                echo 'Checkout DEV - Tests avant Merge'
+
+                bat '''
+                    @echo off
+                    echo === Commit teste ===
+                    git rev-parse --short HEAD
+                '''
             }
         }
 
-        stage('Setup') {
+        stage('Setup - Verification fichiers') {
             steps {
                 bat '''
                     @echo off
+
                     docker --version
                     if errorlevel 1 exit /b 1
 
-                    if not exist index.html exit /b 1
                     if not exist Dockerfile exit /b 1
+                    if not exist index.html exit /b 1
+
+                    echo === Fichiers HTML ===
+                    dir /b *.html
+
+                    echo === Fichiers JS ===
+                    if exist js dir /s /b js\\*.js
+
+                    echo === Fichiers CSS ===
+                    if exist css dir /s /b css\\*.css
 
                     if exist artifacts rmdir /s /q artifacts
-
                     mkdir artifacts
-                    mkdir artifacts\\release
                 '''
             }
         }
 
-        stage('Build Versionne v1.0.0') {
+        stage('Build DEV') {
             steps {
                 bat '''
-                    docker build -t %IMAGE%:v1.0.0 -t %IMAGE%:latest .
+                    docker build -t %IMAGE%:%TAG% .
                     if errorlevel 1 exit /b 1
 
-                    docker images %IMAGE%:v1.0.0
-                    if errorlevel 1 exit /b 1
+                    docker images %IMAGE%:%TAG%
                 '''
             }
         }
 
-        stage('Run Docker') {
+        stage('Run Docker DEV') {
             steps {
                 bat '''
                     docker rm -f %CONTAINER% 2>nul
-                    docker run -d --name %CONTAINER% -p %PORT%:80 %IMAGE%:v1.0.0
+
+                    docker run -d ^
+                        --name %CONTAINER% ^
+                        -p %PORT%:80 ^
+                        %IMAGE%:%TAG%
 
                     if errorlevel 1 exit /b 1
                 '''
             }
         }
 
-        stage('Smoke Test v1.0.0') {
+        stage('Smoke Test - Toutes fonctionnalites') {
             steps {
                 powershell '''
                     $ErrorActionPreference = "Stop"
 
                     $baseUrl = $env:BASE_URL
-                    $report = "artifacts/smoke-result.txt"
+                    $report = "artifacts/smoke-result-dev.txt"
 
-                    "SMOKE TEST - VERSION v1.0.0" | Out-File $report
-                    "Image : $($env:IMAGE):v1.0.0" | Add-Content $report
-                    "Build : $env:BUILD_NUMBER" | Add-Content $report
+                    $script:passed = 0
+                    $script:failed = 0
 
-                    # Attendre que le conteneur soit disponible
+                    "SMOKE TEST DEV - TOUTES FONCTIONNALITES" |
+                        Out-File $report
+
+                    function Tester {
+                        param(
+                            [string]$nom,
+                            [bool]$condition
+                        )
+
+                        if ($condition) {
+                            $message = "[PASS] $nom"
+                            $script:passed++
+                        }
+                        else {
+                            $message = "[FAIL] $nom"
+                            $script:failed++
+                        }
+
+                        Write-Host $message
+                        Add-Content $report $message
+                    }
+
+                    function RecupererPage {
+                        param([string]$chemin)
+
+                        try {
+                            $response = Invoke-WebRequest `
+                                -Uri "$baseUrl/$chemin" `
+                                -UseBasicParsing `
+                                -TimeoutSec 10
+
+                            Tester "HTTP 200 : $chemin" `
+                                ($response.StatusCode -eq 200)
+
+                            return $response.Content
+                        }
+                        catch {
+                            Tester "HTTP 200 : $chemin" $false
+                            return ""
+                        }
+                    }
+
+                    # Attente du demarrage de Nginx
+                    Write-Host "Attente du serveur Docker..."
+
                     $ready = $false
 
                     for ($i = 0; $i -lt 10; $i++) {
@@ -105,215 +160,98 @@ pipeline {
                     }
 
                     if (-not $ready) {
-                        "[FAIL] Serveur Docker non disponible" | Add-Content $report
-                        throw "Le conteneur ne repond pas sur le port $env:PORT"
+                        Tester "Serveur Docker disponible" $false
+                    }
+                    else {
+                        Tester "Serveur Docker disponible" $true
                     }
 
-                    # Test index.html
-                    try {
-                        $r = Invoke-WebRequest `
-                            -Uri "$baseUrl/index.html" `
-                            -UseBasicParsing `
-                            -TimeoutSec 10
+                    # ===== 1. AUTHENTIFICATION =====
 
-                        if ($r.StatusCode -ne 200) {
-                            throw "Status HTTP incorrect"
-                        }
+                    Write-Host "===== AUTHENTIFICATION ====="
 
-                        "[PASS] index.html - Version v1.0.0" | Add-Content $report
-                        Write-Host "[PASS] index.html"
+                    $login = RecupererPage "index.html"
+
+                    Tester "Form Login" ($login -match 'id="lf"')
+                    Tester "Champ username" ($login -match 'id="u"')
+                    Tester "Champ password" ($login -match 'id="p"')
+
+                    $register = RecupererPage "register.html"
+
+                    Tester "Form Register" ($register -match 'id="rf"')
+                    Tester "Confirmation password" ($register -match 'id="p2"')
+
+                    # ===== 2. DASHBOARD =====
+
+                    Write-Host "===== DASHBOARD ====="
+
+                    $dash = RecupererPage "dashboard.html"
+
+                    Tester "Dashboard charge" ($dash.Length -gt 100)
+
+                    # ===== 3. PAGES FONCTIONNELLES =====
+
+                    Write-Host "===== PAGES FONCTIONNALITES ====="
+
+                    $null = RecupererPage "eleves.html"
+                    $null = RecupererPage "absences.html"
+                    $null = RecupererPage "notes.html"
+                    $null = RecupererPage "paiements.html"
+
+                    # ===== 4. RESULTATS =====
+
+                    $total = $script:passed + $script:failed
+
+                    Add-Content $report " "
+                    Add-Content $report "===== RESULTAT FINAL DEV ====="
+                    Add-Content $report "Reussis : $script:passed"
+                    Add-Content $report "Echoues : $script:failed"
+                    Add-Content $report "Total : $total"
+
+                    Write-Host " "
+                    Write-Host "===== RESULTAT FINAL ====="
+                    Write-Host "Reussis : $script:passed"
+                    Write-Host "Echoues : $script:failed"
+                    Write-Host "Total : $total"
+
+                    if ($script:failed -gt 0) {
+                        Add-Content $report "SMOKE TEST DEV : FAILED"
+                        throw "Les Smoke Tests DEV ont echoue"
                     }
-                    catch {
-                        "[FAIL] index.html" | Add-Content $report
-                        throw "Smoke Test index.html echoue"
-                    }
 
-                    # Test register.html
-                    try {
-                        $r2 = Invoke-WebRequest `
-                            -Uri "$baseUrl/register.html" `
-                            -UseBasicParsing `
-                            -TimeoutSec 10
+                    Add-Content $report "SMOKE TEST DEV : PASSED"
 
-                        if ($r2.StatusCode -ne 200) {
-                            throw "Status HTTP incorrect"
-                        }
-
-                        "[PASS] register.html - Version v1.0.0" | Add-Content $report
-                        Write-Host "[PASS] register.html"
-                    }
-                    catch {
-                        "[FAIL] register.html" | Add-Content $report
-                        throw "Smoke Test register.html echoue"
-                    }
-
-                    "[PASS] SMOKE TEST VERSION v1.0.0" | Add-Content $report
-                    Write-Host "SMOKE TEST VERSION v1.0.0 : PASSED"
+                    Write-Host "SMOKE TEST DEV : PASSED"
                 '''
             }
         }
 
-        stage('Archivage Artefacts - Release v1.0.0') {
+        stage('Archive Rapport DEV') {
             steps {
                 bat '''
                     @echo off
 
-                    echo Version: v1.0.0 > artifacts\\release\\version.txt
-                    echo Tag Git: v1.0.0 >> artifacts\\release\\version.txt
-                    echo Image: %IMAGE%:v1.0.0 >> artifacts\\release\\version.txt
-                    echo Build: %BUILD_NUMBER% >> artifacts\\release\\version.txt
-                    echo Branche: %BRANCH_NAME% >> artifacts\\release\\version.txt
-                    echo Date: %DATE% %TIME% >> artifacts\\release\\version.txt
-
                     echo Build: %BUILD_NUMBER% > artifacts\\pipeline-report.txt
-                    echo Image: %IMAGE%:v1.0.0 >> artifacts\\pipeline-report.txt
-                    echo Version: v1.0.0 >> artifacts\\pipeline-report.txt
-                    echo Status: SUCCESS >> artifacts\\pipeline-report.txt
+                    echo Image: %IMAGE%:%TAG% >> artifacts\\pipeline-report.txt
+                    echo Branche: dev >> artifacts\\pipeline-report.txt
+                    echo Port: %PORT% >> artifacts\\pipeline-report.txt
+                    echo Type: Tests avant Merge >> artifacts\\pipeline-report.txt
+                    echo Resultat: SUCCESS >> artifacts\\pipeline-report.txt
                 '''
             }
         }
 
-        stage('Push Image v1.0.0') {
+        stage('Cleanup DEV') {
             steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'dockerhub-creds-new',
-                        usernameVariable: 'DOCKER_USER',
-                        passwordVariable: 'DOCKER_PASS'
-                    )
-                ]) {
-                    powershell '''
-                        $ErrorActionPreference = "Stop"
-
-                        # Verification des identifiants Jenkins
-                        if ([string]::IsNullOrWhiteSpace($env:DOCKER_USER)) {
-                            throw "DOCKER_USER est vide"
-                        }
-
-                        if ([string]::IsNullOrWhiteSpace($env:DOCKER_PASS)) {
-                            throw "DOCKER_PASS est vide"
-                        }
-        
-                               Write-Host "Username utilise par Jenkins :" $env:DOCKER_USER
-        Write-Host "Longueur username :" $env:DOCKER_USER.Length
-        Write-Host "Compte Windows Jenkins :"
-        whoami
-        
-        Write-Host "Docker utilise :"
-        (Get-Command docker).Source
-        
-        Write-Host "Docker context :"
-        docker context show
-
-                        # Calcul de l'empreinte SHA256
-                        # Le token n'est jamais affiche
-                        $bytes = [System.Text.Encoding]::UTF8.GetBytes(
-                            $env:DOCKER_PASS.Trim()
-                        )
-
-                        $sha = [System.Security.Cryptography.SHA256]::Create()
-
-                        try {
-                            $hash = [BitConverter]::ToString(
-                                $sha.ComputeHash($bytes)
-                            ).Replace("-", "")
-
-                            Write-Host "Empreinte Jenkins :" $hash
-                        }
-                        finally {
-                            $sha.Dispose()
-                        }
-
-                        Write-Host "Connexion a Docker Hub..."
-
-                        # Connexion Docker Hub securisee
-                        $psi = New-Object System.Diagnostics.ProcessStartInfo
-                        $psi.FileName = "docker"
-                        $psi.Arguments = "login --username `"$($env:DOCKER_USER)`" --password-stdin"
-                        $psi.UseShellExecute = $false
-                        $psi.RedirectStandardInput = $true
-                        $psi.RedirectStandardOutput = $true
-                        $psi.RedirectStandardError = $true
-                        $psi.CreateNoWindow = $true
-
-                        $process = New-Object System.Diagnostics.Process
-                        $process.StartInfo = $psi
-
-                        [void]$process.Start()
-
-                        $process.StandardInput.WriteLine($env:DOCKER_PASS.Trim())
-                        $process.StandardInput.Close()
-
-                        $output = $process.StandardOutput.ReadToEnd()
-                        $errors = $process.StandardError.ReadToEnd()
-
-                        $process.WaitForExit()
-
-                        if ($output) {
-                            Write-Host $output
-                        }
-
-                        if ($errors) {
-                            Write-Host $errors
-                        }
-
-                        if ($process.ExitCode -ne 0) {
-                            throw "Echec de connexion Docker Hub"
-                        }
-
-                        Write-Host "Connexion Docker Hub reussie !"
-
-                        try {
-                            $image = $env:IMAGE
-                            $tagVersion = "${image}:v1.0.0"
-                            $tagLatest = "${image}:latest"
-
-                            # Push version v1.0.0
-                            Write-Host "Push de v1.0.0..."
-
-                            & docker push $tagVersion
-
-                            if ($LASTEXITCODE -ne 0) {
-                                throw "Echec du Push v1.0.0"
-                            }
-
-                            # Push latest
-                            Write-Host "Push de latest..."
-
-                            & docker push $tagLatest
-
-                            if ($LASTEXITCODE -ne 0) {
-                                throw "Echec du Push latest"
-                            }
-
-                            Write-Host "Push Docker Hub termine avec succes"
-                        }
-                        finally {
-                            Write-Host "Deconnexion Docker Hub..."
-                            & docker logout
-                        }
-                    '''
-                }
-            }
-        }
-
-        stage('Cleanup') {
-            steps {
-                echo 'Cleanup - Nettoyage conteneur et images v1.0.0'
+                echo 'Nettoyage du conteneur et de image DEV'
 
                 bat '''
                     @echo off
 
                     docker rm -f %CONTAINER% 2>nul
-                    if errorlevel 1 echo Conteneur deja supprime
+                    docker rmi %IMAGE%:%TAG% 2>nul
 
-                    docker rmi %IMAGE%:v1.0.0 2>nul
-                    if errorlevel 1 echo Image v1.0.0 deja supprimee
-
-                    docker rmi %IMAGE%:latest 2>nul
-                    if errorlevel 1 echo Image latest deja supprimee
-
-                    echo Nettoyage termine - Port 8087 libre
+                    echo Nettoyage DEV termine
                 '''
             }
         }
@@ -321,11 +259,12 @@ pipeline {
 
     post {
         always {
-            echo 'Nettoyage final du conteneur...'
+            echo 'Nettoyage final DEV...'
 
             bat '''
                 @echo off
                 docker rm -f %CONTAINER% 2>nul
+                docker rmi %IMAGE%:%TAG% 2>nul
                 exit /b 0
             '''
 
@@ -337,11 +276,14 @@ pipeline {
         }
 
         success {
-            echo 'BUILD VERSIONNE v1.0.0 : SUCCESS'
+            echo 'DEV - Toutes les fonctionnalites : SUCCESS'
+            echo 'La branche DEV a passe les tests.'
         }
 
         failure {
-            echo 'BUILD VERSIONNE v1.0.0 : FAILURE'
+            echo 'DEV - Toutes les fonctionnalites : FAILURE'
+            echo 'Corriger les erreurs avant le Merge.'
         }
     }
 }
+```
