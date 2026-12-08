@@ -119,29 +119,36 @@ pipeline {
 
         stage('Push Image v1.0.0') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
-                    powershell '''
-                        $ErrorActionPreference = "Stop"
-                        $env:DOCKER_PASS | docker login -u $env:DOCKER_USER --password-stdin
-                        if ($LASTEXITCODE -ne 0) { exit 1 }
-                        docker push $env:IMAGE:v1.0.0
-                        if ($LASTEXITCODE -ne 0) { exit 1 }
-                        docker push $env:IMAGE:latest
-                        if ($LASTEXITCODE -ne 0) { exit 1 }
-                        docker logout
-                    '''
+                script {
+                    try {
+                        withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                            powershell '''
+                                $ErrorActionPreference = "Stop"
+                                $env:DOCKER_PASS | docker login -u $env:DOCKER_USER --password-stdin
+                                if ($LASTEXITCODE -ne 0) { exit 1 }
+                                docker push $env:IMAGE:v1.0.0
+                                if ($LASTEXITCODE -ne 0) { exit 1 }
+                                docker push $env:IMAGE:latest
+                                if ($LASTEXITCODE -ne 0) { exit 1 }
+                                docker logout
+                            '''
+                        }
+                        echo "PUSH : SUCCESS - Image sur Docker Hub"
+                    } catch (err) {
+                        echo "PUSH : ECHEC - Push manuel necessaire, le build continue"
+                        echo "Commande manuelle : docker login -u ayasghier puis docker push ayasghier/edugest-versionne:v1.0.0"
+                    }
                 }
             }
         }
 
         stage('Cleanup') {
             steps {
-                echo 'Cleanup - Nettoyage conteneur et image v1.0.0'
+                echo 'Cleanup - Nettoyage conteneur seulement, image gardee pour Push manuel'
                 bat '''
                     @echo off
                     docker rm -f %CONTAINER% 2>nul || echo Conteneur deja supprime
-                    docker rmi %IMAGE%:v1.0.0 2>nul || echo Image v1.0.0 deja supprimee
-                    docker rmi %IMAGE%:latest 2>nul || echo Image latest deja supprimee
+                    echo Image gardee : %IMAGE%:v1.0.0 pour Push manuel
                     echo Nettoyage termine - Port 8087 libre pour prochain build
                 '''
             }
