@@ -66,7 +66,7 @@ pipeline {
                     $baseUrl = $env:BASE_URL
                     $report = "artifacts/smoke-result.txt"
                     "SMOKE TEST - VERSION v1.0.0" | Out-File $report
-                    "Image : %IMAGE%:v1.0.0" | Add-Content $report
+                    "Image : $env:IMAGE:v1.0.0" | Add-Content $report
                     "Build : $env:BUILD_NUMBER" | Add-Content $report
                     for ($i=0; $i -lt 10; $i++) {
                         try {
@@ -120,13 +120,14 @@ pipeline {
         stage('Push Image v1.0.0') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
-                    bat '''
-                        echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
-                        if errorlevel 1 exit /b 1
-                        docker push %IMAGE%:v1.0.0
-                        if errorlevel 1 exit /b 1
-                        docker push %IMAGE%:latest
-                        if errorlevel 1 exit /b 1
+                    powershell '''
+                        $ErrorActionPreference = "Stop"
+                        $env:DOCKER_PASS | docker login -u $env:DOCKER_USER --password-stdin
+                        if ($LASTEXITCODE -ne 0) { exit 1 }
+                        docker push $env:IMAGE:v1.0.0
+                        if ($LASTEXITCODE -ne 0) { exit 1 }
+                        docker push $env:IMAGE:latest
+                        if ($LASTEXITCODE -ne 0) { exit 1 }
                         docker logout
                     '''
                 }
