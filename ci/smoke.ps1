@@ -2,7 +2,7 @@ param([string]$Name, [string]$Label)
 $report = "artifacts/smoke-$Label.txt"
 $port = (docker port $Name 80/tcp | Select-Object -First 1) -replace '.*:', ''
 $base = "http://127.0.0.1:$port"
-$pages = "index.html", "register.html", "dashboard.html"
+$pages = "index.html", "register.html", "dashboard.html", "absent.html"
 $failed = 0
 
 for ($i = 0; $i -lt 10; $i++) {
