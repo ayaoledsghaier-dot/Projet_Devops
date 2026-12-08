@@ -5,7 +5,7 @@ pipeline {
         timestamps()
         disableConcurrentBuilds()
         skipDefaultCheckout()
-        timeout(time: 15, unit: 'MINUTES')
+        timeout(time: 30, unit: 'MINUTES')
     }
 
     environment {
@@ -74,25 +74,15 @@ pipeline {
                             break
                         } catch { Start-Sleep -Seconds 2 }
                     }
-                    try {
-                        $r = Invoke-WebRequest -Uri "$baseUrl/index.html" -UseBasicParsing -TimeoutSec 10
-                        if ($r.StatusCode -eq 200) {
-                            "[PASS] index.html - Version v1.0.0" | Add-Content $report
-                            Write-Host "[PASS] index.html"
+                    foreach ($page in "index.html", "register.html") {
+                        try {
+                            $null = Invoke-WebRequest -Uri "$baseUrl/$page" -UseBasicParsing -TimeoutSec 10
+                            "[PASS] $page - Version v1.0.0" | Add-Content $report
+                            Write-Host "[PASS] $page"
+                        } catch {
+                            "[FAIL] $page" | Add-Content $report
+                            exit 1
                         }
-                    } catch {
-                        "[FAIL] index.html" | Add-Content $report
-                        exit 1
-                    }
-                    try {
-                        $r2 = Invoke-WebRequest -Uri "$baseUrl/register.html" -UseBasicParsing -TimeoutSec 10
-                        if ($r2.StatusCode -eq 200) {
-                            "[PASS] register.html - Version v1.0.0" | Add-Content $report
-                            Write-Host "[PASS] register.html"
-                        }
-                    } catch {
-                        "[FAIL] register.html" | Add-Content $report
-                        exit 1
                     }
                     "[PASS] SMOKE TEST VERSION v1.0.0" | Add-Content $report
                     Write-Host "SMOKE TEST VERSION v1.0.0 : PASSED"
@@ -127,23 +117,26 @@ pipeline {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                     powershell '''
-                        $ErrorActionPreference = "Stop"
-
-                        # Configuration Docker propre a ce build (evite le credential helper de Docker Desktop)
+                        $ErrorActionPreference = "Continue"
                         $env:DOCKER_CONFIG = Join-Path $env:WORKSPACE ".docker"
                         New-Item -ItemType Directory -Force -Path $env:DOCKER_CONFIG | Out-Null
 
-                        # Login : le token est envoye tel quel, sans espace ni retour chariot parasite
-                        $env:DOCKER_PASS | docker login -u $env:DOCKER_USER --password-stdin
+                        docker login -u $env:DOCKER_USER -p $env:DOCKER_PASS
                         if ($LASTEXITCODE -ne 0) { exit 1 }
 
-                        docker push "$($env:IMAGE):v1.0.0"
-                        if ($LASTEXITCODE -ne 0) { exit 1 }
-
-                        docker push "$($env:IMAGE):latest"
-                        if ($LASTEXITCODE -ne 0) { exit 1 }
+                        foreach ($tag in "v1.0.0", "latest") {
+                            $ok = $false
+                            for ($i = 1; $i -le 5 -and -not $ok; $i++) {
+                                Write-Host "Push $tag : essai $i sur 5"
+                                docker push "$($env:IMAGE):$tag"
+                                $ok = ($LASTEXITCODE -eq 0)
+                                if (-not $ok) { Start-Sleep -Seconds 10 }
+                            }
+                            if (-not $ok) { docker logout; exit 1 }
+                        }
 
                         docker logout
+                        exit 0
                     '''
                 }
             }
