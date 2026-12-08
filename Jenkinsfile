@@ -117,21 +117,51 @@ pipeline {
             }
         }
 
-        stage('Push Image v1.0.0') {
-            steps {
-                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds-new', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
-                    bat '''
-                        echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
-                        if errorlevel 1 exit /b 1
-                        docker push %IMAGE%:v1.0.0
-                        if errorlevel 1 exit /b 1
-                        docker push %IMAGE%:latest
-                        if errorlevel 1 exit /b 1
-                        docker logout
-                    '''
+        
+stage('Push Image v1.0.0') {
+    steps {
+        withCredentials([usernamePassword(
+            credentialsId: 'dockerhub-creds-new',
+            usernameVariable: 'DOCKER_USER',
+            passwordVariable: 'DOCKER_PASS'
+        )]) {
+            powershell '''
+                $ErrorActionPreference = "Stop"
+
+                Write-Host "Connexion a Docker Hub..."
+
+                $env:DOCKER_PASS | docker login `
+                    --username $env:DOCKER_USER `
+                    --password-stdin
+
+                if ($LASTEXITCODE -ne 0) {
+                    throw "Echec de connexion Docker Hub"
                 }
-            }
+
+                Write-Host "Connexion reussie"
+
+                Write-Host "Push de v1.0.0..."
+                docker push "$env:IMAGE`:v1.0.0"
+
+                if ($LASTEXITCODE -ne 0) {
+                    throw "Echec du Push v1.0.0"
+                }
+
+                Write-Host "Push de latest..."
+                docker push "$env:IMAGE`:latest"
+
+                if ($LASTEXITCODE -ne 0) {
+                    throw "Echec du Push latest"
+                }
+
+                docker logout
+
+                Write-Host "Push Docker Hub termine avec succes"
+            '''
         }
+    }
+}
+
 
         stage('Cleanup') {
             steps {
