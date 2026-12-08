@@ -1,0 +1,125 @@
+// Build complet sur push dev
+R = ['Checkout':'Non execute', 'Setup':'Non execute', 'Build':'Non execute', 'Run Docker':'Non execute', 'Smoke Test':'Non execute', 'Push Docker Hub':'Non execute']
+
+def etape(String nom, Closure action) {
+    try { action(); R[nom] = 'Passed' }
+    catch (e) { R[nom] = 'Failed'; throw e }
+}
+
+def construire(String version, String suffixe) {
+    bat """
+        docker build -f Dockerfile2 --progress=plain --build-arg NGINX_VERSION=${version} -t edugest-ci:${env.BUILD_TAG}-${suffixe} . > artifacts\\build-${suffixe}.log 2>&1
+        set RC=%errorlevel%
+        type artifacts\\build-${suffixe}.log
+        exit /b %RC%
+    """
+}
+
+pipeline {
+    agent any
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+        skipDefaultCheckout()
+        timeout(time: 30, unit: 'MINUTES')
+    }
+    environment {
+        PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
+        IMAGE = 'docker.io/tessouguekarim01/edugest-versionne'
+    }
+    stages {
+        stage('Pipeline') {
+            when { branch 'dev' }
+            stages {
+                stage('Checkout') {
+                    steps { script { etape('Checkout') { checkout scm } } }
+                }
+                stage('Setup') {
+                    steps { script { etape('Setup') {
+                        bat 'docker --version'
+                        bat 'if exist artifacts rmdir /s /q artifacts'
+                        bat 'mkdir artifacts'
+                    } } }
+                }
+                stage('Build') {
+                    parallel {
+                        stage('Nginx 1.27') {
+                            steps { script { construire('1.27-alpine', 'n127') } }
+                        }
+                        stage('Nginx 1.28') {
+                            steps { script { construire('1.28-alpine', 'n128') } }
+                        }
+                    }
+                    post {
+                        success { script { R['Build'] = 'Passed' } }
+                        failure { script { R['Build'] = 'Failed' } }
+                    }
+                }
+                stage('Run Docker') {
+                    steps { script { etape('Run Docker') {
+                        for (s in ['n127', 'n128']) {
+                            bat "docker run -d --name ${env.BUILD_TAG}-${s} -p 127.0.0.1::80 edugest-ci:${env.BUILD_TAG}-${s}"
+                        }
+                    } } }
+                }
+                stage('Smoke Test') {
+                    steps { catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') { script { etape('Smoke Test') {
+                        for (s in ['n127', 'n128']) {
+                            bat "powershell -NoProfile -ExecutionPolicy Bypass -File ci\\smoke.ps1 -Name ${env.BUILD_TAG}-${s} -Label ${s}"
+                        }
+                    } } } }
+                }
+                stage('Push Docker Hub') {
+                    when { expression { currentBuild.currentResult == 'SUCCESS' } }
+                    steps { script { etape('Push Docker Hub') {
+                        withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                            powershell '''
+                                $ErrorActionPreference = "Continue"
+                                $env:DOCKER_CONFIG = Join-Path $env:WORKSPACE ".docker"
+                                New-Item -ItemType Directory -Force -Path $env:DOCKER_CONFIG | Out-Null
+                                docker login -u $env:DOCKER_USER -p $env:DOCKER_PASS
+                                if ($LASTEXITCODE -ne 0) { exit 1 }
+                                foreach ($tag in @("dev")) {
+                                    docker tag "edugest-ci:$($env:BUILD_TAG)-n128" "$($env:IMAGE):$tag"
+                                    $ok = $false
+                                    for ($i = 1; $i -le 5 -and -not $ok; $i++) {
+                                        docker push "$($env:IMAGE):$tag"
+                                        $ok = ($LASTEXITCODE -eq 0)
+                                        if (-not $ok) { Start-Sleep -Seconds 10 }
+                                    }
+                                    if (-not $ok) { docker logout; exit 1 }
+                                }
+                                docker logout
+                                exit 0
+                            '''
+                        }
+                    } } }
+                }
+                stage('Archive Artifacts') {
+                    steps { script { rapport() } }
+                }
+                stage('Cleanup') {
+                    steps { script { nettoyer() } }
+                }
+            }
+        }
+    }
+    post {
+        unsuccessful { script { rapport(); nettoyer() } }
+    }
+}
+
+def rapport() {
+    def lignes = "Pipeline : Build complet sur push dev\nBuild : ${env.BUILD_NUMBER}\nRef : ${env.BRANCH_NAME}\n"
+    for (nom in R.keySet()) { lignes += "${nom} : ${R[nom]}\n" }
+    lignes += "Resultat : ${currentBuild.currentResult}\n"
+    writeFile file: 'artifacts/pipeline-report.txt', text: lignes
+    archiveArtifacts artifacts: 'artifacts/**', allowEmptyArchive: true
+}
+
+def nettoyer() {
+    for (s in ['n127', 'n128']) {
+        bat "docker rm -f ${env.BUILD_TAG}-${s} 2>nul || exit /b 0"
+        bat "docker rmi edugest-ci:${env.BUILD_TAG}-${s} 2>nul || exit /b 0"
+    }
+}
