@@ -193,9 +193,17 @@ pipeline {
                         if ([string]::IsNullOrWhiteSpace($env:DOCKER_PASS)) {
                             throw "DOCKER_PASS est vide"
                         }
-
-                        Write-Host "Username Jenkins : OK"
-                        Write-Host "Password Jenkins : OK"
+        
+                               Write-Host "Username utilise par Jenkins :" $env:DOCKER_USER
+        Write-Host "Longueur username :" $env:DOCKER_USER.Length
+        Write-Host "Compte Windows Jenkins :"
+        whoami
+        
+        Write-Host "Docker utilise :"
+        (Get-Command docker).Source
+        
+        Write-Host "Docker context :"
+        docker context show
 
                         # Calcul de l'empreinte SHA256
                         # Le token n'est jamais affiche
