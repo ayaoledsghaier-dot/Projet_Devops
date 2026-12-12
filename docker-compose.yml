@@ -1,0 +1,13 @@
+services:
+  edugest:
+    image: docker.io/tessouguekarim01/edugest-versionne:${EDUGEST_TAG:-v1.0.1}
+    container_name: edugest
+    ports:
+      - "8088:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/index.html"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s

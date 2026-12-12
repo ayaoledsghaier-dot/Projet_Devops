@@ -1,1 +1,0 @@
-ngrok config add-authtoken 3N4YpykFLn7xPMC7Hz8W9c8xLJs_6R7DPAUn9rSoDrMBWR8fR
